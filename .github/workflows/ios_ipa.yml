@@ -1,0 +1,126 @@
+name: iOS IPA Fast Build
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'test/**'
+      - 'android/**'
+      - '.github/workflows/ipa_apk_build.yml'
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: 'macOS Runner (macos-15-intel avoids arm64 queue delays)'
+        type: choice
+        default: 'macos-15-intel'
+        options:
+          - 'macos-15-intel'
+          - 'macos-15'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-ipa:
+    name: Build & Publish iOS IPA
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Read app version
+        id: version
+        run: |
+          APP_VER=$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d'+' -f1)
+          SHORT_SHA=$(git rev-parse --short HEAD)
+          echo "app_version=${APP_VER}" >> "$GITHUB_OUTPUT"
+          echo "short_sha=${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Flutter SDK (Cached)
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.4'
+          channel: 'stable'
+          cache: true
+          cache-key: 'flutter-:os:-:channel:-:version:-:arch:-:hash:'
+          pub-cache-key: 'flutter-pub-:os:-:channel:-:version:-:arch:-:hash:'
+
+      - name: Cache CocoaPods & Pods Directory
+        id: pods-cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/Library/Caches/CocoaPods
+            ios/Pods
+            ios/Podfile.lock
+          key: ${{ runner.os }}-${{ runner.arch }}-pods-${{ hashFiles('pubspec.lock', 'ios/Podfile') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-pods-
+
+      - name: Cache Xcode DerivedData
+        uses: actions/cache@v6
+        with:
+          path: ~/Library/Developer/Xcode/DerivedData
+          key: ${{ runner.os }}-${{ runner.arch }}-derived-${{ hashFiles('pubspec.lock', 'ios/Podfile', 'ios/Runner.xcodeproj/project.pbxproj') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-derived-
+
+      - name: Install Flutter Dependencies
+        run: flutter pub get
+
+      - name: Install CocoaPods (Fast Offline-First)
+        if: steps.pods-cache.outputs.cache-hit != 'true'
+        working-directory: ios
+        env:
+          COCOAPODS_DISABLE_STATS: 'true'
+        run: pod install --no-repo-update || pod install --repo-update
+
+      - name: Build iOS Release (Unsigned)
+        env:
+          COCOAPODS_DISABLE_STATS: 'true'
+          COMPILER_INDEX_STORE_ENABLE: 'NO'
+        run: flutter build ios --release --no-codesign --no-pub --tree-shake-icons
+
+      - name: Package Unsigned IPA
+        run: |
+          rm -rf Payload MunDown.ipa
+          mkdir -p Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -r -6 -q MunDown.ipa Payload
+          ls -lh MunDown.ipa
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: MunDown-iOS-v${{ steps.version.outputs.app_version }}-b${{ github.run_number }}
+          path: MunDown.ipa
+          retention-days: 14
+
+      - name: Update rolling latest-ipa tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -f latest-ipa
+          git push -f origin latest-ipa
+
+      - name: Publish Direct-Download Release (latest-ipa)
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: latest-ipa
+          name: MunDown iOS IPA (Latest — v${{ steps.version.outputs.app_version }} Build #${{ github.run_number }})
+          body: |
+            **Direct unsigned `.ipa` build — ready for 1-tap download on iPhone (AltStore / SideStore / TrollStore / ESign).**
+
+            - **Version:** `v${{ steps.version.outputs.app_version }}` (Build `#${{ github.run_number }}`)
+            - **Commit:** `${{ steps.version.outputs.short_sha }}` — ${{ github.event.head_commit.message || 'Manual dispatch' }}
+            - **Runner:** `${{ inputs.runner || 'macos-15-intel' }}`
+          prerelease: true
+          make_latest: true
+          files: MunDown.ipa
