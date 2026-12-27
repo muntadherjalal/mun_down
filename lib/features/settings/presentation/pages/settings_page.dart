@@ -6,7 +6,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../../../core/themes/app_theme.dart';
+import '../../../../core/widgets/widgets.dart';
 import '../../../../main.dart';
+import '../widgets/widgets.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -97,11 +99,22 @@ class _SettingsPageState extends State<SettingsPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            backgroundColor: AppTheme.surface(context),
-            behavior: SnackBarBehavior.floating,
-            content: Text(
-              'Cache cleared successfully',
-              style: TextStyle(color: AppTheme.neonCyan, fontSize: 13),
+            content: Row(
+              children: [
+                Icon(
+                  Icons.check_circle_rounded,
+                  color: AppTheme.accentCyan(context),
+                  size: 18,
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  'Cache cleared successfully',
+                  style: TextStyle(
+                    color: AppTheme.onSurface(context),
+                    fontSize: 13,
+                  ),
+                ),
+              ],
             ),
           ),
         );
@@ -109,89 +122,68 @@ class _SettingsPageState extends State<SettingsPage> {
     } catch (_) {}
   }
 
-  // ── Theme selector bottom sheet ───────────────────────────
-
-  void _showThemeSelector(BuildContext context) {
-    final appState = MunDownApp.of(context);
-    final currentMode = appState?.themeMode ?? ThemeMode.system;
-
-    showModalBottomSheet(
+  void _showClearCacheDialog(BuildContext context) {
+    showDialog(
       context: context,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => Container(
-        decoration: BoxDecoration(
-          color: AppTheme.background(ctx),
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      builder: (dialogCtx) => AlertDialog(
+        title: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppTheme.neonCyan.withAlpha(28),
+              ),
+              child: Icon(
+                Icons.cleaning_services_rounded,
+                color: AppTheme.accentCyan(dialogCtx),
+                size: 19,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Text(
+              'Clear Cache',
+              style: TextStyle(
+                color: AppTheme.onSurface(dialogCtx),
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
         ),
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
-        child: SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: AppTheme.onSurface(ctx).withAlpha(40),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Choose Theme',
-                style: TextStyle(
-                  color: AppTheme.onSurface(ctx),
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 16),
-              _ThemeOption(
-                icon: Icons.dark_mode_rounded,
-                label: 'Dark Mode',
-                isSelected: currentMode == ThemeMode.dark,
-                onTap: () {
-                  appState?.setThemeMode(ThemeMode.dark);
-                  Navigator.pop(ctx);
-                },
-              ),
-              const SizedBox(height: 8),
-              _ThemeOption(
-                icon: Icons.light_mode_rounded,
-                label: 'Light Mode',
-                isSelected: currentMode == ThemeMode.light,
-                onTap: () {
-                  appState?.setThemeMode(ThemeMode.light);
-                  Navigator.pop(ctx);
-                },
-              ),
-              const SizedBox(height: 8),
-              _ThemeOption(
-                icon: Icons.phone_android_rounded,
-                label: 'System Default',
-                isSelected: currentMode == ThemeMode.system,
-                onTap: () {
-                  appState?.setThemeMode(ThemeMode.system);
-                  Navigator.pop(ctx);
-                },
-              ),
-            ],
+        content: Text(
+          'This will remove all temporary files and WebView cookies.',
+          style: TextStyle(
+            color: AppTheme.dimText(dialogCtx),
+            height: 1.4,
           ),
         ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogCtx),
+            child: Text(
+              'Cancel',
+              style: TextStyle(color: AppTheme.dimText(dialogCtx)),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(dialogCtx);
+              _clearCache();
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppTheme.accentCyan(dialogCtx),
+              foregroundColor: AppTheme.kOnGradient,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(11),
+              ),
+            ),
+            child: const Text('Clear'),
+          ),
+        ],
       ),
     );
-  }
-
-  String _themeSubtitle(ThemeMode? mode) {
-    return switch (mode) {
-      ThemeMode.dark => 'Dark theme active',
-      ThemeMode.light => 'Light theme active',
-      ThemeMode.system => 'Follows device theme',
-      null => 'Follows device theme',
-    };
   }
 
   @override
@@ -200,406 +192,237 @@ class _SettingsPageState extends State<SettingsPage> {
     final currentMode = appState?.themeMode ?? ThemeMode.system;
 
     return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            _buildHeader(),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
-                children: [
-                  _SectionTitle(title: 'General'),
-                  _SettingsSwitch(
-                    icon: Icons.content_paste_rounded,
-                    title: 'Auto-paste URL',
-                    subtitle: 'From clipboard on startup',
-                    value: _autoPasteUrl,
-                    onChanged: (v) async {
-                      setState(() => _autoPasteUrl = v);
-                      final prefs = await SharedPreferences.getInstance();
-                      await prefs.setBool('auto_paste', v);
-                    },
-                  ),
-                  _SettingsSwitch(
-                    icon: Icons.wifi_rounded,
-                    title: 'WiFi Only Downloads',
-                    subtitle: 'Pause downloads on cellular data',
-                    value: _wifiOnly,
-                    onChanged: (v) async {
-                      setState(() => _wifiOnly = v);
-                      final prefs = await SharedPreferences.getInstance();
-                      await prefs.setBool('wifi_only', v);
-                    },
-                  ),
-                  const SizedBox(height: 20),
-
-                  _SectionTitle(title: 'Player & Appearance'),
-                  _SettingsSwitch(
-                    icon: Icons.picture_in_picture_alt_rounded,
-                    title: 'Picture-in-Picture (PiP)',
-                    subtitle: 'Continue playing video in background',
-                    value: _pipEnabled,
-                    onChanged: _togglePip,
-                  ),
-                  _SettingsTile(
-                    icon: Icons.palette_outlined,
-                    title: 'Theme',
-                    subtitle: _themeSubtitle(currentMode),
-                    onTap: () => _showThemeSelector(context),
-                  ),
-                  _SettingsSwitch(
-                    icon: Icons.view_headline_rounded,
-                    title: 'Compact List View',
-                    subtitle: 'Use smaller items in Library',
-                    value: _compactList,
-                    onChanged: (v) async {
-                      setState(() => _compactList = v);
-                      final prefs = await SharedPreferences.getInstance();
-                      await prefs.setBool('compact_list', v);
-                    },
-                  ),
-                  const SizedBox(height: 20),
-
-                  _SectionTitle(title: 'Cache & Data'),
-                  _SettingsTile(
-                    icon: Icons.cleaning_services_outlined,
-                    title: 'Clear Cache',
-                    subtitle: _cacheSize,
-                    onTap: () => _showClearCacheDialog(context),
-                  ),
-                  const SizedBox(height: 20),
-
-                  _SectionTitle(title: 'About'),
-                  _SettingsTile(
-                    icon: Icons.info_outline_rounded,
-                    title: 'Version',
-                    subtitle: '1.5.0+1',
-                    onTap: () {},
-                  ),
-                  _SettingsTile(
-                    icon: Icons.code_rounded,
-                    title: 'Source Code',
-                    subtitle: 'github.com/MunDown',
-                    onTap: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          backgroundColor: AppTheme.surface(context),
-                          behavior: SnackBarBehavior.floating,
-                          content: Text(
-                            'Not implemented in MVP',
-                            style: TextStyle(
-                              color: AppTheme.neonPurple,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                  _SettingsTile(
-                    icon: Icons.star_border_rounded,
-                    title: 'Rate App',
-                    subtitle: 'Love MunDown? Let us know!',
-                    onTap: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          backgroundColor: AppTheme.surface(context),
-                          behavior: SnackBarBehavior.floating,
-                          content: Text(
-                            'Thank you!',
-                            style: TextStyle(
-                              color: AppTheme.neonCyan,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 32),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildHeader() {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
-      child: Row(
-        children: [
-          ShaderMask(
-            shaderCallback: (rect) => const LinearGradient(
-              colors: [AppTheme.neonPurple, AppTheme.neonCyan],
-            ).createShader(rect),
-            child: Icon(
-              Icons.settings_rounded,
-              color: AppTheme.onSurface(context),
-              size: 20,
-            ),
-          ),
-          const SizedBox(width: 8),
-          Text(
-            'Settings',
-            style: TextStyle(
-              color: AppTheme.onSurface(context),
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showClearCacheDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        backgroundColor: AppTheme.surface(context),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(
-          'Clear Cache',
-          style: TextStyle(color: AppTheme.onSurface(context), fontWeight: FontWeight.w600),
-        ),
-        content: Text(
-          'This will remove all temporary files and WebView cookies.',
-          style: TextStyle(color: AppTheme.dimText(context)),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(
-              'Cancel',
-              style: TextStyle(color: AppTheme.dimText(context)),
-            ),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-              _clearCache();
-            },
-            child: const Text(
-              'Clear',
-              style: TextStyle(color: AppTheme.neonCyan),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SectionTitle extends StatelessWidget {
-  final String title;
-  const _SectionTitle({required this.title});
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 4, bottom: 8, top: 4),
-      child: Text(
-        title.toUpperCase(),
-        style: TextStyle(
-          color: AppTheme.neonCyan.withAlpha(180),
-          fontSize: 12,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 1.2,
-        ),
-      ),
-    );
-  }
-}
-
-class _SettingsTile extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-  const _SettingsTile({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Material(
-        color: AppTheme.glass(context),
-        borderRadius: BorderRadius.circular(14),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            child: Row(
-              children: [
-                Icon(icon, color: AppTheme.neonPurple, size: 22),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: TextStyle(
-                          color: AppTheme.onSurface(context),
-                          fontSize: 15,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        subtitle,
-                        style: TextStyle(
-                          color: AppTheme.dimText(context),
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Icon(
-                  Icons.chevron_right_rounded,
-                  color: AppTheme.onSurface(context).withAlpha(40),
-                  size: 22,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SettingsSwitch extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-  const _SettingsSwitch({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.value,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Material(
-        color: AppTheme.glass(context),
-        borderRadius: BorderRadius.circular(14),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: () => onChanged(!value),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            child: Row(
-              children: [
-                Icon(icon, color: AppTheme.neonPurple, size: 22),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: TextStyle(
-                          color: AppTheme.onSurface(context),
-                          fontSize: 15,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        subtitle,
-                        style: TextStyle(
-                          color: AppTheme.dimText(context),
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Switch(
-                  value: value,
-                  onChanged: onChanged,
-                  activeThumbColor: AppTheme.neonCyan,
-                  activeTrackColor: AppTheme.neonCyan.withAlpha(80),
-                  inactiveThumbColor: AppTheme.dimText(context),
-                  inactiveTrackColor: AppTheme.onSurface(context).withAlpha(20),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ThemeOption extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  const _ThemeOption({
-    required this.icon,
-    required this.label,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: isSelected ? AppTheme.neonCyan.withAlpha(20) : AppTheme.surface(context),
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: onTap,
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: isSelected ? AppTheme.neonCyan : Colors.transparent,
-              width: 1.5,
-            ),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          child: Row(
+      body: AmbientBackground(
+        child: SafeArea(
+          child: Column(
             children: [
-              Icon(icon, color: AppTheme.neonPurple, size: 22),
-              const SizedBox(width: 14),
+              const CyberPageHeader(
+                icon: Icons.tune_rounded,
+                title: 'Settings',
+              ),
               Expanded(
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    color: isSelected ? AppTheme.onSurface(context) : AppTheme.onSurface(context).withAlpha(220),
-                    fontSize: 15,
-                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                  ),
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+                  children: [
+                    // Visual Theme Mode Picker
+                    const SettingsSectionLabel(title: 'Appearance'),
+                    ThemeModePicker(
+                      currentMode: currentMode,
+                      onChanged: (mode) => appState?.setThemeMode(mode),
+                    ),
+                    const SizedBox(height: 14),
+                    SettingsGroupCard(
+                      children: [
+                        SettingsSwitchRow(
+                          icon: Icons.picture_in_picture_alt_rounded,
+                          title: 'Picture-in-Picture (PiP)',
+                          subtitle: 'Continue playing video in background',
+                          iconAccent: AppTheme.accentCyan(context),
+                          value: _pipEnabled,
+                          onChanged: _togglePip,
+                        ),
+                        SettingsSwitchRow(
+                          icon: Icons.view_headline_rounded,
+                          title: 'Compact List View',
+                          subtitle: 'Use smaller items in Library',
+                          value: _compactList,
+                          onChanged: (v) async {
+                            setState(() => _compactList = v);
+                            final prefs = await SharedPreferences.getInstance();
+                            await prefs.setBool('compact_list', v);
+                          },
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 18),
+
+                    // General
+                    const SettingsSectionLabel(title: 'General'),
+                    SettingsGroupCard(
+                      children: [
+                        SettingsSwitchRow(
+                          icon: Icons.content_paste_rounded,
+                          title: 'Auto-paste URL',
+                          subtitle: 'Detect links from clipboard on startup',
+                          iconAccent: AppTheme.accentCyan(context),
+                          value: _autoPasteUrl,
+                          onChanged: (v) async {
+                            setState(() => _autoPasteUrl = v);
+                            final prefs = await SharedPreferences.getInstance();
+                            await prefs.setBool('auto_paste', v);
+                          },
+                        ),
+                        SettingsSwitchRow(
+                          icon: Icons.wifi_rounded,
+                          title: 'WiFi Only Downloads',
+                          subtitle: 'Pause downloads on cellular data',
+                          value: _wifiOnly,
+                          onChanged: (v) async {
+                            setState(() => _wifiOnly = v);
+                            final prefs = await SharedPreferences.getInstance();
+                            await prefs.setBool('wifi_only', v);
+                          },
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 18),
+
+                    // Cache & Data
+                    const SettingsSectionLabel(title: 'Cache & Data'),
+                    SettingsGroupCard(
+                      children: [
+                        SettingsTileRow(
+                          icon: Icons.cleaning_services_outlined,
+                          title: 'Clear Cache',
+                          subtitle: 'Temporary files & browser cookies',
+                          iconAccent: AppTheme.kWarningAmber,
+                          trailing: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppTheme.kWarningAmber.withAlpha(26),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: AppTheme.kWarningAmber.withAlpha(80),
+                              ),
+                            ),
+                            child: Text(
+                              _cacheSize,
+                              style: const TextStyle(
+                                color: AppTheme.kWarningAmber,
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          onTap: () => _showClearCacheDialog(context),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 18),
+
+                    // About
+                    const SettingsSectionLabel(title: 'About'),
+                    GlassCard(
+                      accentColor: AppTheme.neonPurple,
+                      borderAlpha: 0.25,
+                      padding: const EdgeInsets.all(16),
+                      margin: const EdgeInsets.only(bottom: 10),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 48,
+                            height: 48,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(14),
+                              gradient: AppTheme.brandGradient,
+                              boxShadow: AppTheme.neonGlow(
+                                AppTheme.neonPurple,
+                                intensity: 0.65,
+                              ),
+                            ),
+                            child: const Icon(
+                              Icons.bolt_rounded,
+                              color: AppTheme.kOnGradient,
+                              size: 26,
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'MunDown',
+                                  style: TextStyle(
+                                    color: AppTheme.onSurface(context),
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: -0.2,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  'Fast local video & audio downloader',
+                                  style: TextStyle(
+                                    color: AppTheme.dimText(context),
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppTheme.neonCyan.withAlpha(24),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: AppTheme.accentCyan(context)
+                                    .withAlpha(80),
+                              ),
+                            ),
+                            child: Text(
+                              'v1.5.0',
+                              style: TextStyle(
+                                color: AppTheme.accentCyan(context),
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    SettingsGroupCard(
+                      children: [
+                        SettingsTileRow(
+                          icon: Icons.code_rounded,
+                          title: 'Source Code',
+                          subtitle: 'github.com/MunDown',
+                          onTap: () {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  'Not implemented in MVP',
+                                  style: TextStyle(
+                                    color: AppTheme.accentPurple(context),
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                        SettingsTileRow(
+                          icon: Icons.star_rounded,
+                          title: 'Rate App',
+                          subtitle: 'Love MunDown? Let us know!',
+                          iconAccent: AppTheme.accentCyan(context),
+                          onTap: () {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  'Thank you for using MunDown!',
+                                  style: TextStyle(
+                                    color: AppTheme.accentCyan(context),
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
-              if (isSelected)
-                Icon(Icons.check_circle_rounded,
-                    color: AppTheme.neonCyan, size: 22)
-              else
-                const SizedBox(width: 22),
             ],
           ),
         ),

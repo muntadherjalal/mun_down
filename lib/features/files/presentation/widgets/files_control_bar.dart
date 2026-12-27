@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/themes/app_theme.dart';
-import '../pages/files_page.dart'; // To get LibraryFilter and ViewMode
+import '../pages/files_page.dart';
 
 class FilesControlBar extends StatelessWidget {
   final LibraryFilter currentFilter;
@@ -18,28 +19,59 @@ class FilesControlBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
       child: Row(
         children: [
-          // Filters
-          _buildFilterChip(context, 'All', LibraryFilter.all),
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  _buildFilterChip(
+                    context,
+                    label: 'All',
+                    icon: Icons.apps_rounded,
+                    filter: LibraryFilter.all,
+                  ),
+                  const SizedBox(width: 8),
+                  _buildFilterChip(
+                    context,
+                    label: 'Video',
+                    icon: Icons.videocam_rounded,
+                    filter: LibraryFilter.video,
+                  ),
+                  const SizedBox(width: 8),
+                  _buildFilterChip(
+                    context,
+                    label: 'Audio',
+                    icon: Icons.audiotrack_rounded,
+                    filter: LibraryFilter.audio,
+                  ),
+                ],
+              ),
+            ),
+          ),
           const SizedBox(width: 8),
-          _buildFilterChip(context, 'Video', LibraryFilter.video),
-          const SizedBox(width: 8),
-          _buildFilterChip(context, 'Audio', LibraryFilter.audio),
-          const Spacer(),
-          // View Mode Toggles
           Container(
+            padding: const EdgeInsets.all(3),
             decoration: BoxDecoration(
               color: AppTheme.surface(context),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: AppTheme.divider(context)),
+              borderRadius: BorderRadius.circular(11),
+              border: Border.all(color: AppTheme.glassBorder(context)),
             ),
             child: Row(
               children: [
-                _buildViewModeButton(context, Icons.view_list_rounded, ViewMode.list),
-                _buildViewModeButton(context, Icons.grid_view_rounded, ViewMode.grid),
+                _buildViewModeButton(
+                  context,
+                  Icons.view_agenda_rounded,
+                  ViewMode.list,
+                ),
+                _buildViewModeButton(
+                  context,
+                  Icons.grid_view_rounded,
+                  ViewMode.grid,
+                ),
               ],
             ),
           ),
@@ -48,49 +80,83 @@ class FilesControlBar extends StatelessWidget {
     );
   }
 
-  Widget _buildFilterChip(BuildContext context, String label, LibraryFilter filter) {
+  Widget _buildFilterChip(
+    BuildContext context, {
+    required String label,
+    required IconData icon,
+    required LibraryFilter filter,
+  }) {
     final isSelected = currentFilter == filter;
-    return InkWell(
+    final cyan = AppTheme.accentCyan(context);
+    final isDark = AppTheme.isDark(context);
+
+    return GestureDetector(
       onTap: () => onFilterChanged(filter),
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
         decoration: BoxDecoration(
-          color: isSelected
-              ? AppTheme.neonCyan.withAlpha(25)
-              : Colors.transparent,
+          gradient: isSelected
+              ? LinearGradient(
+                  colors: [
+                    AppTheme.neonPurple.withAlpha(isDark ? 65 : 28),
+                    AppTheme.neonCyan.withAlpha(isDark ? 48 : 24),
+                  ],
+                )
+              : null,
+          color: isSelected ? null : AppTheme.surface(context),
           border: Border.all(
-            color: isSelected ? AppTheme.neonCyan : AppTheme.onSurface(context).withAlpha(40),
+            color: isSelected
+                ? cyan.withAlpha(140)
+                : AppTheme.glassBorder(context),
+            width: 1,
           ),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(12),
         ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: isSelected ? AppTheme.neonCyan : AppTheme.dimText(context),
-            fontSize: 13,
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-          ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              size: 14,
+              color: isSelected ? cyan : AppTheme.dimText(context),
+            ),
+            const SizedBox(width: 5),
+            Text(
+              label,
+              style: TextStyle(
+                color: isSelected ? cyan : AppTheme.dimText(context),
+                fontSize: 12.5,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _buildViewModeButton(BuildContext context, IconData icon, ViewMode mode) {
+  Widget _buildViewModeButton(
+    BuildContext context,
+    IconData icon,
+    ViewMode mode,
+  ) {
     final isSelected = viewMode == mode;
-    return InkWell(
+    final cyan = AppTheme.accentCyan(context);
+
+    return GestureDetector(
       onTap: () => onViewModeChanged(mode),
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.all(6),
         decoration: BoxDecoration(
-          color: isSelected ? AppTheme.onSurface(context).withAlpha(20) : Colors.transparent,
+          color: isSelected ? cyan.withAlpha(32) : Colors.transparent,
           borderRadius: BorderRadius.circular(8),
         ),
         child: Icon(
           icon,
-          size: 20,
-          color: isSelected ? AppTheme.onSurface(context) : AppTheme.dimText(context),
+          size: 18,
+          color: isSelected ? cyan : AppTheme.dimText(context),
         ),
       ),
     );

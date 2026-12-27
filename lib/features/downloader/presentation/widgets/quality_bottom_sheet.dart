@@ -1,14 +1,15 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/themes/app_theme.dart';
 import '../../../../core/utils/youtube_extractor.dart';
+import '../../../../core/widgets/widgets.dart';
 
-/// A sleek bottom sheet that displays available YouTube stream qualities.
+/// A sleek Cyber Glass bottom sheet that displays available YouTube stream qualities.
 ///
-/// The sheet renders immediately with a skeleton while [streamsFuture] is
-/// pending, so the user never sees a blank screen waiting for "Fetching
-/// qualities…". Once the future completes the real list is shown and the
-/// Download button becomes enabled.
+/// Opens immediately with animated shimmer skeletons while [streamsFuture] is
+/// pending, then smoothly reveals grouped Video & Audio options.
 class QualityBottomSheet extends StatefulWidget {
   final Future<List<StreamOption>> streamsFuture;
 
@@ -30,10 +31,9 @@ class _QualityBottomSheetState extends State<QualityBottomSheet> {
       if (!mounted) return;
       setState(() {
         _streams = streams;
-        // Default to highest video quality available, else first audio.
         final videos = streams.where((s) => !s.isAudioOnly).toList();
         if (videos.isNotEmpty) {
-          _selectedStream = videos.last; // highest (list is ascending)
+          _selectedStream = videos.last;
         } else if (streams.isNotEmpty) {
           _selectedStream = streams.first;
         }
@@ -47,23 +47,37 @@ class _QualityBottomSheetState extends State<QualityBottomSheet> {
   @override
   Widget build(BuildContext context) {
     return DraggableScrollableSheet(
-      initialChildSize: 0.55,
-      minChildSize: 0.3,
-      maxChildSize: 0.85,
+      initialChildSize: 0.6,
+      minChildSize: 0.35,
+      maxChildSize: 0.88,
       builder: (_, scrollController) {
-        return Container(
-          decoration: BoxDecoration(
-            color: AppTheme.background(context),
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-          child: Column(
-            children: [
-              _buildHandle(),
-              _buildTitle(),
-              Divider(color: AppTheme.divider(context), height: 1),
-              Expanded(child: _buildBody(scrollController)),
-              _buildDownloadButton(),
-            ],
+        return ClipRRect(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+            child: Container(
+              decoration: BoxDecoration(
+                color: AppTheme.background(context).withAlpha(242),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(28),
+                ),
+                border: Border(
+                  top: BorderSide(
+                    color: AppTheme.accentCyan(context).withAlpha(80),
+                    width: 1.2,
+                  ),
+                ),
+              ),
+              child: Column(
+                children: [
+                  _buildHandle(),
+                  _buildTitle(),
+                  Divider(color: AppTheme.divider(context), height: 1),
+                  Expanded(child: _buildBody(scrollController)),
+                  _buildDownloadButton(),
+                ],
+              ),
+            ),
           ),
         );
       },
@@ -72,47 +86,82 @@ class _QualityBottomSheetState extends State<QualityBottomSheet> {
 
   Widget _buildHandle() {
     return Padding(
-      padding: const EdgeInsets.only(top: 12, bottom: 8),
+      padding: const EdgeInsets.only(top: 12, bottom: 6),
       child: Container(
-        width: 40,
+        width: 44,
         height: 4,
         decoration: BoxDecoration(
-          color: AppTheme.onSurface(context).withAlpha(40),
-          borderRadius: BorderRadius.circular(2),
+          gradient: AppTheme.brandGradient,
+          borderRadius: BorderRadius.circular(4),
         ),
       ),
     );
   }
 
   Widget _buildTitle() {
+    final count = _streams?.length;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
       child: Row(
         children: [
-          ShaderMask(
-            shaderCallback: (r) => const LinearGradient(
-              colors: [AppTheme.neonPurple, AppTheme.neonCyan],
-            ).createShader(r),
-            child: Icon(Icons.high_quality_rounded,
-                color: AppTheme.onSurface(context), size: 24),
-          ),
-          const SizedBox(width: 10),
-          Text(
-            'Select Quality',
-            style: TextStyle(
-              color: AppTheme.onSurface(context),
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(11),
+              gradient: LinearGradient(
+                colors: [
+                  AppTheme.neonPurple.withAlpha(48),
+                  AppTheme.neonCyan.withAlpha(38),
+                ],
+              ),
+              border: Border.all(
+                color: AppTheme.accentCyan(context).withAlpha(85),
+              ),
             ),
+            child: ShaderMask(
+              shaderCallback: (r) => AppTheme.brandGradient.createShader(r),
+              child: const Icon(
+                Icons.high_quality_rounded,
+                color: AppTheme.kOnGradient,
+                size: 20,
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Select Quality',
+                style: TextStyle(
+                  color: AppTheme.onSurface(context),
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.2,
+                ),
+              ),
+              Text(
+                count != null
+                    ? '$count format${count == 1 ? '' : 's'} available'
+                    : 'Analyzing available formats...',
+                style: TextStyle(
+                  color: AppTheme.dimText(context),
+                  fontSize: 11.5,
+                ),
+              ),
+            ],
           ),
           const Spacer(),
           if (_streams == null && _error == null)
-            const SizedBox(
-              width: 16,
-              height: 16,
+            SizedBox(
+              width: 18,
+              height: 18,
               child: CircularProgressIndicator(
-                strokeWidth: 2,
-                valueColor: AlwaysStoppedAnimation<Color>(AppTheme.neonCyan),
+                strokeWidth: 2.2,
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  AppTheme.accentCyan(context),
+                ),
               ),
             ),
         ],
@@ -125,10 +174,29 @@ class _QualityBottomSheetState extends State<QualityBottomSheet> {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: Text(
-            'Failed to load qualities:\n${_error.toString()}',
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: AppTheme.kErrorRed, fontSize: 13),
+          child: GlassCard(
+            accentColor: AppTheme.kErrorRed,
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.error_outline_rounded,
+                  color: AppTheme.kErrorRed,
+                  size: 32,
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  'Failed to load qualities\n${_error.toString()}',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: AppTheme.onSurface(context),
+                    fontSize: 13,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       );
@@ -137,9 +205,9 @@ class _QualityBottomSheetState extends State<QualityBottomSheet> {
     if (_streams == null) {
       return ListView(
         controller: scrollController,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         children: [
-          _sectionLabel('VIDEO'),
+          _sectionLabel('VIDEO STREAMS'),
           for (var i = 0; i < 4; i++) const _SkeletonTile(),
           const SizedBox(height: 12),
           _sectionLabel('AUDIO ONLY'),
@@ -154,25 +222,27 @@ class _QualityBottomSheetState extends State<QualityBottomSheet> {
 
     return ListView(
       controller: scrollController,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       children: [
         if (videoStreams.isNotEmpty) ...[
-          _sectionLabel('VIDEO'),
-          ...videoStreams.map((s) => _StreamTile(
-                stream: s,
-                icon: Icons.videocam_rounded,
-                accentColor: AppTheme.neonPurple,
-                isSelected: _selectedStream == s,
-                onTap: () => setState(() => _selectedStream = s),
-              )),
+          _sectionLabel('VIDEO STREAMS', count: videoStreams.length),
+          ...videoStreams.reversed.map(
+            (s) => _StreamTile(
+              stream: s,
+              icon: Icons.videocam_rounded,
+              accentColor: AppTheme.neonPurple,
+              isSelected: _selectedStream == s,
+              onTap: () => setState(() => _selectedStream = s),
+            ),
+          ),
         ],
         if (audioStreams.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          _sectionLabel('AUDIO ONLY'),
+          const SizedBox(height: 14),
+          _sectionLabel('AUDIO ONLY', count: audioStreams.length),
           ...audioStreams.asMap().entries.map((entry) {
             final idx = entry.key;
             final s = entry.value;
-            String audioLabel = 'High';
+            var audioLabel = 'High';
             if (idx == 1) audioLabel = 'Medium';
             if (idx == 2) audioLabel = 'Low';
             return _StreamTile(
@@ -189,17 +259,40 @@ class _QualityBottomSheetState extends State<QualityBottomSheet> {
     );
   }
 
-  Widget _sectionLabel(String text) {
+  Widget _sectionLabel(String text, {int? count}) {
+    final cyan = AppTheme.accentCyan(context);
     return Padding(
-      padding: const EdgeInsets.only(left: 4, bottom: 8, top: 4),
-      child: Text(
-        text,
-        style: TextStyle(
-          color: AppTheme.neonCyan.withAlpha(180),
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 1.4,
-        ),
+      padding: const EdgeInsets.only(left: 4, bottom: 10, top: 4),
+      child: Row(
+        children: [
+          Text(
+            text,
+            style: TextStyle(
+              color: cyan,
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.4,
+            ),
+          ),
+          if (count != null) ...[
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+              decoration: BoxDecoration(
+                color: cyan.withAlpha(25),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                '$count',
+                style: TextStyle(
+                  color: cyan,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -207,65 +300,29 @@ class _QualityBottomSheetState extends State<QualityBottomSheet> {
   Widget _buildDownloadButton() {
     final enabled = _selectedStream != null;
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
-      decoration: BoxDecoration(
-        color: AppTheme.background(context),
-        boxShadow: [
-          BoxShadow(
-            color: AppTheme.isDark(context)
-                ? Colors.black.withAlpha(50)
-                : Colors.black.withAlpha(10),
-            blurRadius: 10,
-            offset: const Offset(0, -5),
-          ),
-        ],
+      padding: EdgeInsets.fromLTRB(
+        20,
+        14,
+        20,
+        MediaQuery.of(context).padding.bottom + 18,
       ),
-      child: SizedBox(
-        width: double.infinity,
-        height: 54,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            gradient: enabled
-                ? const LinearGradient(
-                    colors: [AppTheme.neonPurple, AppTheme.neonCyan],
-                  )
-                : null,
-            color: enabled ? null : AppTheme.onSurface(context).withAlpha(20),
-            boxShadow: enabled
-                ? [
-                    BoxShadow(
-                      color: AppTheme.neonPurple.withAlpha(80),
-                      blurRadius: 18,
-                      offset: const Offset(0, 6),
-                    ),
-                  ]
-                : null,
-          ),
-          child: ElevatedButton.icon(
-            onPressed: enabled
-                ? () => Navigator.pop(context, _selectedStream)
-                : null,
-            icon: const Icon(Icons.download_rounded, size: 22),
-            label: Text(
-              _streams == null ? 'Fetching qualities…' : 'Download',
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 0.4,
-              ),
-            ),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.transparent,
-              shadowColor: Colors.transparent,
-              foregroundColor: AppTheme.onSurface(context),
-              disabledForegroundColor: AppTheme.disabled(context),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
-            ),
-          ),
+      decoration: BoxDecoration(
+        color: AppTheme.surface(context).withAlpha(235),
+        border: Border(
+          top: BorderSide(color: AppTheme.divider(context)),
         ),
+      ),
+      child: CyberGradientButton(
+        label: _streams == null
+            ? 'Fetching qualities…'
+            : _selectedStream != null
+                ? 'Download ${_selectedStream!.quality}'
+                : 'Download',
+        icon: Icons.download_rounded,
+        loading: _streams == null && _error == null,
+        height: 52,
+        borderRadius: 15,
+        onPressed: enabled ? () => Navigator.pop(context, _selectedStream) : null,
       ),
     );
   }
@@ -276,51 +333,26 @@ class _SkeletonTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Container(
-        decoration: BoxDecoration(
-          color: AppTheme.surface(context),
-          borderRadius: BorderRadius.circular(14),
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: Row(
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: AppTheme.onSurface(context).withAlpha(20),
-                borderRadius: BorderRadius.circular(10),
-              ),
+    return GlassCard(
+      margin: const EdgeInsets.only(bottom: 8),
+      borderRadius: 15,
+      elevated: false,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+      child: const Row(
+        children: [
+          CyberShimmer(width: 40, height: 40, borderRadius: 11),
+          SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                CyberShimmer(width: 135, height: 13, borderRadius: 6),
+                SizedBox(height: 8),
+                CyberShimmer(width: 72, height: 10, borderRadius: 5),
+              ],
             ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    height: 12,
-                    width: 120,
-                    decoration: BoxDecoration(
-                      color: AppTheme.onSurface(context).withAlpha(20),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Container(
-                    height: 10,
-                    width: 60,
-                    decoration: BoxDecoration(
-                      color: AppTheme.onSurface(context).withAlpha(15),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -345,37 +377,56 @@ class _StreamTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppTheme.isDark(context);
+    final cyan = AppTheme.accentCyan(context);
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         decoration: BoxDecoration(
-          color: isSelected ? accentColor.withAlpha(20) : AppTheme.surface(context),
-          borderRadius: BorderRadius.circular(14),
+          color: isSelected
+              ? accentColor.withAlpha(isDark ? 34 : 22)
+              : AppTheme.surface(context),
+          borderRadius: BorderRadius.circular(15),
           border: Border.all(
-            color: isSelected ? accentColor : Colors.transparent,
-            width: 1.5,
+            color: isSelected ? accentColor : AppTheme.glassBorder(context),
+            width: isSelected ? 1.5 : 1,
           ),
+          boxShadow: isSelected
+              ? AppTheme.cardShadow(
+                  context,
+                  accentGlow: accentColor,
+                  glowAlpha: 0.16,
+                )
+              : null,
         ),
         child: Material(
           color: Colors.transparent,
           child: InkWell(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(15),
             onTap: onTap,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
               child: Row(
                 children: [
                   Container(
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10),
-                      color: accentColor.withAlpha(25),
+                      borderRadius: BorderRadius.circular(11),
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          accentColor.withAlpha(50),
+                          accentColor.withAlpha(20),
+                        ],
+                      ),
                     ),
                     child: Icon(icon, color: accentColor, size: 20),
                   ),
-                  const SizedBox(width: 14),
+                  const SizedBox(width: 13),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -383,19 +434,15 @@ class _StreamTile extends StatelessWidget {
                         Text(
                           customLabel ?? stream.label,
                           style: TextStyle(
-                            color: isSelected
-                                ? AppTheme.onSurface(context)
-                                : AppTheme.onSurface(context).withAlpha(220),
+                            color: AppTheme.onSurface(context),
                             fontSize: 14,
-                            fontWeight: isSelected
-                                ? FontWeight.w700
-                                : FontWeight.w600,
+                            fontWeight:
+                                isSelected ? FontWeight.w700 : FontWeight.w600,
                           ),
                         ),
-                        if (stream.formattedSize.isNotEmpty ||
-                            stream.needsMux)
+                        if (stream.formattedSize.isNotEmpty || stream.needsMux)
                           Padding(
-                            padding: const EdgeInsets.only(top: 2),
+                            padding: const EdgeInsets.only(top: 4),
                             child: Row(
                               children: [
                                 if (stream.formattedSize.isNotEmpty)
@@ -404,23 +451,30 @@ class _StreamTile extends StatelessWidget {
                                     style: TextStyle(
                                       color: AppTheme.dimText(context),
                                       fontSize: 12,
+                                      fontWeight: FontWeight.w500,
                                     ),
                                   ),
                                 if (stream.needsMux) ...[
                                   const SizedBox(width: 8),
                                   Container(
                                     padding: const EdgeInsets.symmetric(
-                                        horizontal: 6, vertical: 1),
-                                    decoration: BoxDecoration(
-                                      color: AppTheme.neonCyan.withAlpha(40),
-                                      borderRadius: BorderRadius.circular(4),
+                                      horizontal: 7,
+                                      vertical: 2,
                                     ),
-                                    child: const Text(
-                                      'HD merge',
+                                    decoration: BoxDecoration(
+                                      color: cyan.withAlpha(26),
+                                      borderRadius: BorderRadius.circular(6),
+                                      border: Border.all(
+                                        color: cyan.withAlpha(80),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      'HD MERGE',
                                       style: TextStyle(
-                                        color: AppTheme.neonCyan,
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.w700,
+                                        color: cyan,
+                                        fontSize: 9.5,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: 0.5,
                                       ),
                                     ),
                                   ),
@@ -431,11 +485,28 @@ class _StreamTile extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (isSelected)
-                    Icon(Icons.check_circle_rounded,
-                        color: accentColor, size: 22)
-                  else
-                    const SizedBox(width: 22),
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    width: 22,
+                    height: 22,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: isSelected ? accentColor : Colors.transparent,
+                      border: Border.all(
+                        color: isSelected
+                            ? accentColor
+                            : AppTheme.glassBorder(context),
+                        width: 1.5,
+                      ),
+                    ),
+                    child: isSelected
+                        ? const Icon(
+                            Icons.check_rounded,
+                            color: AppTheme.kOnGradient,
+                            size: 14,
+                          )
+                        : null,
+                  ),
                 ],
               ),
             ),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/themes/app_theme.dart';
+import '../../../../core/widgets/cyber_gradient_button.dart';
 
 class BrowserBottomBar extends StatelessWidget {
   final bool isStartPage;
@@ -29,21 +31,23 @@ class BrowserBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppTheme.isDark(context);
+
     return Container(
-      padding: EdgeInsets.only(
-        left: 8,
-        right: 8,
-        top: 8,
-        bottom: MediaQuery.of(context).padding.bottom + 8,
-      ),
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
       decoration: BoxDecoration(
-        color: AppTheme.surface(context),
+        color: isDark
+            ? AppTheme.surface(context).withAlpha(240)
+            : AppTheme.surface(context),
+        border: Border(
+          top: BorderSide(color: AppTheme.glassBorder(context), width: 1),
+        ),
         boxShadow: [
           BoxShadow(
-            color: AppTheme.isDark(context)
-                ? Colors.black.withAlpha(60)
-                : Colors.black.withAlpha(20),
-            blurRadius: 12,
+            color: isDark
+                ? Colors.black.withAlpha(70)
+                : const Color(0xFF1A1F3C).withAlpha(14),
+            blurRadius: 14,
             offset: const Offset(0, -4),
           ),
         ],
@@ -52,103 +56,55 @@ class BrowserBottomBar extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _BottomNavIcon(
-                icon: Icons.arrow_back_ios_rounded,
+              _ToolbarIcon(
+                icon: Icons.arrow_back_ios_new_rounded,
                 label: 'Back',
                 onTap: onBack,
               ),
-              _BottomNavIcon(
+              _ToolbarIcon(
                 icon: Icons.arrow_forward_ios_rounded,
                 label: 'Forward',
                 onTap: onForward,
               ),
-              _BottomNavIcon(
+              _ToolbarIcon(
                 icon: Icons.home_rounded,
                 label: 'Home',
                 onTap: onHome,
               ),
-              _BottomNavIcon(
+              _ToolbarIcon(
                 icon: isLoading ? Icons.close_rounded : Icons.refresh_rounded,
                 label: isLoading ? 'Stop' : 'Reload',
                 onTap: onReload,
+                highlighted: isLoading,
               ),
-              _BottomNavIcon(
+              _ToolbarIcon(
                 icon: Icons.history_rounded,
                 label: 'History',
                 onTap: onHistory,
               ),
-              _BottomNavIcon(
-                icon: Icons.bookmark_border_rounded,
-                label: 'Bookmarks',
+              _ToolbarIcon(
+                icon: Icons.bookmark_outline_rounded,
+                label: 'Saved',
                 onTap: onBookmarks,
               ),
             ],
           ),
           const SizedBox(height: 8),
-          SizedBox(
-            width: double.infinity,
+          CyberGradientButton(
+            label: isFetchingStreams
+                ? 'Extracting media...'
+                : isStartPage
+                    ? 'Browse a page to download'
+                    : 'Download Media',
+            icon: isFetchingStreams ? null : Icons.download_rounded,
+            loading: isFetchingStreams,
             height: 46,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(23),
-                gradient: isStartPage
-                    ? LinearGradient(
-                        colors: [
-                          AppTheme.onSurface(context).withAlpha(20),
-                          AppTheme.onSurface(context).withAlpha(20),
-                        ],
-                      )
-                    : const LinearGradient(
-                        colors: [AppTheme.neonPurple, AppTheme.neonCyan],
-                      ),
-                boxShadow: isStartPage
-                    ? []
-                    : [
-                        BoxShadow(
-                          color: AppTheme.neonCyan.withAlpha(60),
-                          blurRadius: 14,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-              ),
-              child: ElevatedButton.icon(
-                onPressed: isStartPage || isFetchingStreams
-                    ? null
-                    : onDownloadPressed,
-                icon: Icon(
-                  isFetchingStreams
-                      ? Icons.hourglass_top_rounded
-                      : Icons.download_rounded,
-                  size: 20,
-                  color: isStartPage
-                      ? AppTheme.disabled(context)
-                      : AppTheme.onSurface(context),
-                ),
-                label: Text(
-                  isFetchingStreams ? 'Wait...' : 'Download',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.5,
-                    color: isStartPage
-                        ? AppTheme.disabled(context)
-                        : AppTheme.onSurface(context),
-                  ),
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.transparent,
-                  shadowColor: Colors.transparent,
-                  disabledForegroundColor: AppTheme.disabled(context),
-                  disabledBackgroundColor: Colors.transparent,
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(23),
-                  ),
-                ),
-              ),
-            ),
+            borderRadius: 14,
+            onPressed: isStartPage || isFetchingStreams
+                ? null
+                : onDownloadPressed,
           ),
         ],
       ),
@@ -156,38 +112,51 @@ class BrowserBottomBar extends StatelessWidget {
   }
 }
 
-class _BottomNavIcon extends StatelessWidget {
+class _ToolbarIcon extends StatelessWidget {
   final IconData icon;
   final String label;
   final VoidCallback onTap;
+  final bool highlighted;
 
-  const _BottomNavIcon({
+  const _ToolbarIcon({
     required this.icon,
     required this.label,
     required this.onTap,
+    this.highlighted = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(10),
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, color: AppTheme.onSurface(context).withAlpha(179), size: 20),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              style: TextStyle(
-                color: AppTheme.dimText(context),
-                fontSize: 9,
-                fontWeight: FontWeight.w500,
+    final activeColor = AppTheme.accentCyan(context);
+    return Expanded(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 5),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                icon,
+                color: highlighted
+                    ? activeColor
+                    : AppTheme.onSurface(context).withAlpha(190),
+                size: 18,
               ),
-            ),
-          ],
+              const SizedBox(height: 2),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: highlighted ? activeColor : AppTheme.dimText(context),
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

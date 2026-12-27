@@ -7,7 +7,6 @@ import 'package:webview_flutter_android/webview_flutter_android.dart';
 import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 
 import '../../../../core/themes/app_theme.dart';
-
 import '../../../downloader/presentation/bloc/downloader_bloc.dart';
 import '../widgets/widgets.dart';
 
@@ -49,8 +48,6 @@ class _BrowserPageState extends State<BrowserPage>
   }
 
   void _initController() {
-    // Build platform-specific creation params so we can enable inline media
-    // playback and disable the user-gesture requirement on iOS / Android.
     late final PlatformWebViewControllerCreationParams params;
     if (WebViewPlatform.instance is WebKitWebViewPlatform) {
       params = WebKitWebViewControllerCreationParams(
@@ -96,6 +93,9 @@ class _BrowserPageState extends State<BrowserPage>
             if (mounted && change.url != null) {
               setState(() {
                 _currentUrl = change.url!;
+                if (!_isStartPage(change.url!)) {
+                  _urlBarController.text = change.url!;
+                }
               });
             }
           },
@@ -106,7 +106,6 @@ class _BrowserPageState extends State<BrowserPage>
       )
       ..loadRequest(Uri.parse('about:blank'));
 
-    // Android-specific: allow media autoplay without a user gesture.
     if (Platform.isAndroid) {
       final platform = _controller.platform;
       if (platform is AndroidWebViewController) {
@@ -176,23 +175,42 @@ class _BrowserPageState extends State<BrowserPage>
     }
   }
 
+  void _showStatusSnack(String message, {IconData? icon, Color? accent}) {
+    if (!mounted) return;
+    final color = accent ?? AppTheme.accentCyan(context);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            if (icon != null) ...[
+              Icon(icon, color: color, size: 18),
+              const SizedBox(width: 10),
+            ],
+            Expanded(
+              child: Text(
+                message,
+                style: TextStyle(
+                  color: AppTheme.onSurface(context),
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Future<void> _onDownloadPressed() async {
     final url = _currentUrl;
     if (_isStartPage(url)) return;
 
     context.read<DownloaderBloc>().add(StartDownloadEvent(url: url));
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          backgroundColor: AppTheme.surface(context),
-          behavior: SnackBarBehavior.floating,
-          content: Text(
-            'Download started — check the Downloads tab',
-            style: TextStyle(color: AppTheme.neonCyan, fontSize: 13),
-          ),
-        ),
-      );
-    }
+    _showStatusSnack(
+      'Download started — view progress in Downloads',
+      icon: Icons.download_done_rounded,
+    );
   }
 
   @override
@@ -205,15 +223,32 @@ class _BrowserPageState extends State<BrowserPage>
         bottom: false,
         child: Column(
           children: [
-            const BrowserBrandHeader(),
+            if (isStartPage)
+              const BrowserBrandHeader()
+            else
+              BrowserAddressBar(
+                controller: _urlBarController,
+                currentUrl: _currentUrl,
+                isLoading: _isLoading,
+                onSubmitted: _navigateTo,
+                onHome: _loadStartPage,
+              ),
             if (_isLoading)
-              ClipRRect(
-                child: LinearProgressIndicator(
-                  value: _loadingProgress,
-                  minHeight: 2.5,
-                  backgroundColor: AppTheme.surface(context),
-                  valueColor: const AlwaysStoppedAnimation<Color>(
-                    AppTheme.neonCyan,
+              SizedBox(
+                height: 3,
+                child: LayoutBuilder(
+                  builder: (context, constraints) => Stack(
+                    children: [
+                      Container(color: AppTheme.divider(context)),
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        width: constraints.maxWidth *
+                            _loadingProgress.clamp(0.05, 1.0),
+                        decoration: const BoxDecoration(
+                          gradient: AppTheme.brandGradient,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -246,33 +281,15 @@ class _BrowserPageState extends State<BrowserPage>
               onReload: () => _isLoading
                   ? _controller.loadRequest(Uri.parse('about:blank'))
                   : _controller.reload(),
-              onHistory: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    backgroundColor: AppTheme.surface(context),
-                    behavior: SnackBarBehavior.floating,
-                    content: Text(
-                      'History logged successfully',
-                      style: TextStyle(color: AppTheme.neonCyan, fontSize: 13),
-                    ),
-                  ),
-                );
-              },
-              onBookmarks: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    backgroundColor: AppTheme.surface(context),
-                    behavior: SnackBarBehavior.floating,
-                    content: Text(
-                      'Saved to Bookmarks!',
-                      style: TextStyle(
-                        color: AppTheme.neonPurple,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ),
-                );
-              },
+              onHistory: () => _showStatusSnack(
+                'History logged successfully',
+                icon: Icons.history_rounded,
+              ),
+              onBookmarks: () => _showStatusSnack(
+                'Saved to Bookmarks',
+                icon: Icons.bookmark_added_rounded,
+                accent: AppTheme.accentPurple(context),
+              ),
               onDownloadPressed: _onDownloadPressed,
             ),
           ],
