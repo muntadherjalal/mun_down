@@ -80,7 +80,9 @@ jobs:
         working-directory: ios
         env:
           COCOAPODS_DISABLE_STATS: 'true'
-        run: pod install --no-repo-update || pod install --repo-update
+        run: |
+          rm -f Podfile.lock
+          pod install --no-repo-update || pod install --repo-update
 
       - name: Build iOS Release (Unsigned)
         env:
