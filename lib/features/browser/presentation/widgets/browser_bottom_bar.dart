@@ -1,10 +1,12 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/themes/app_theme.dart';
 import '../../../../core/widgets/cyber_gradient_button.dart';
 
-/// Compact studio browser action bar shown ONLY while browsing an active
-/// webpage (hidden on the clean start page so there is zero double-bar clutter!).
+/// Compact Liquid Glass browser toolbar shown only while browsing a live site,
+/// positioned cleanly above the floating iOS 26 tab bar.
 class BrowserBottomBar extends StatelessWidget {
   final bool isStartPage;
   final bool isLoading;
@@ -33,80 +35,91 @@ class BrowserBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
-      decoration: BoxDecoration(
-        color: AppTheme.surfaceLow(context),
-        border: Border(
-          top: BorderSide(color: AppTheme.hairline(context), width: 1),
-        ),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
+    final dark = AppTheme.isDark(context);
+    final bottomReserve = MediaQuery.of(context).padding.bottom + 84;
+
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+        child: Container(
+          padding: EdgeInsets.fromLTRB(16, 10, 16, bottomReserve),
+          decoration: BoxDecoration(
+            color: dark
+                ? AppTheme.darkSurfaceLow.withAlpha(225)
+                : Colors.white.withAlpha(235),
+            border: Border(
+              top: BorderSide(color: AppTheme.hairline(context), width: 0.9),
+            ),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              _ToolbarIcon(
-                icon: Icons.arrow_back_ios_new_rounded,
-                label: 'Back',
-                onTap: onBack,
+              Row(
+                children: [
+                  _GlassToolbarBtn(
+                    icon: Icons.arrow_back_ios_new_rounded,
+                    label: 'Back',
+                    onTap: onBack,
+                  ),
+                  _GlassToolbarBtn(
+                    icon: Icons.arrow_forward_ios_rounded,
+                    label: 'Forward',
+                    onTap: onForward,
+                  ),
+                  _GlassToolbarBtn(
+                    icon: Icons.home_rounded,
+                    label: 'Home',
+                    onTap: onHome,
+                  ),
+                  _GlassToolbarBtn(
+                    icon:
+                        isLoading ? Icons.close_rounded : Icons.refresh_rounded,
+                    label: isLoading ? 'Stop' : 'Reload',
+                    onTap: onReload,
+                    highlighted: isLoading,
+                  ),
+                  _GlassToolbarBtn(
+                    icon: Icons.history_rounded,
+                    label: 'History',
+                    onTap: onHistory,
+                  ),
+                  _GlassToolbarBtn(
+                    icon: Icons.bookmark_outline_rounded,
+                    label: 'Saved',
+                    onTap: onBookmarks,
+                  ),
+                ],
               ),
-              _ToolbarIcon(
-                icon: Icons.arrow_forward_ios_rounded,
-                label: 'Forward',
-                onTap: onForward,
-              ),
-              _ToolbarIcon(
-                icon: Icons.home_outlined,
-                label: 'Home',
-                onTap: onHome,
-              ),
-              _ToolbarIcon(
-                icon: isLoading ? Icons.close_rounded : Icons.refresh_rounded,
-                label: isLoading ? 'Stop' : 'Reload',
-                onTap: onReload,
-                highlighted: isLoading,
-              ),
-              _ToolbarIcon(
-                icon: Icons.history_rounded,
-                label: 'History',
-                onTap: onHistory,
-              ),
-              _ToolbarIcon(
-                icon: Icons.bookmark_border_rounded,
-                label: 'Saved',
-                onTap: onBookmarks,
+              const SizedBox(height: 10),
+              CyberGradientButton(
+                label: isFetchingStreams
+                    ? 'Finding streams...'
+                    : isStartPage
+                        ? 'Open a video to download'
+                        : 'Download Media',
+                icon: isFetchingStreams ? null : Icons.arrow_downward_rounded,
+                loading: isFetchingStreams,
+                height: 46,
+                borderRadius: 999,
+                onPressed: isStartPage || isFetchingStreams
+                    ? null
+                    : onDownloadPressed,
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          CyberGradientButton(
-            label: isFetchingStreams
-                ? 'Extracting stream...'
-                : isStartPage
-                    ? 'Open a video to capture'
-                    : 'Capture Stream',
-            icon: isFetchingStreams ? null : Icons.download_rounded,
-            loading: isFetchingStreams,
-            height: 44,
-            borderRadius: 12,
-            onPressed: isStartPage || isFetchingStreams
-                ? null
-                : onDownloadPressed,
-          ),
-        ],
+        ),
       ),
     );
   }
 }
 
-class _ToolbarIcon extends StatelessWidget {
+class _GlassToolbarBtn extends StatelessWidget {
   final IconData icon;
   final String label;
   final VoidCallback onTap;
   final bool highlighted;
 
-  const _ToolbarIcon({
+  const _GlassToolbarBtn({
     required this.icon,
     required this.label,
     required this.onTap,
@@ -118,10 +131,10 @@ class _ToolbarIcon extends StatelessWidget {
     final activeColor = AppTheme.primary(context);
     return Expanded(
       child: InkWell(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 5),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -130,16 +143,17 @@ class _ToolbarIcon extends StatelessWidget {
                 color: highlighted
                     ? activeColor
                     : AppTheme.onSurface(context),
-                size: 18,
+                size: 19,
               ),
               const SizedBox(height: 2),
               Text(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTheme.monoStyle(
+                style: AppTheme.titleStyle(
                   context,
-                  size: 9,
+                  size: 10,
+                  weight: FontWeight.w500,
                   color: highlighted ? activeColor : AppTheme.dimText(context),
                 ),
               ),

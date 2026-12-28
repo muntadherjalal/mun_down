@@ -3,8 +3,8 @@ import 'package:flutter/services.dart';
 
 import '../../../../core/themes/app_theme.dart';
 
-/// 3-card architectural Theme Selector faithfully matching Stitch `Settings.html`
-/// (Dark / Light / System mini previews with Vermilion accent dot and 2px active frame).
+/// 3 sleek iOS 26 Theme Preview Cards (Dark / Light / System) with glowing
+/// Rose-Crimson active ring matching our approved visual showcase.
 class ThemeModePicker extends StatelessWidget {
   final ThemeMode currentMode;
   final ValueChanged<ThemeMode> onChanged;
@@ -20,7 +20,7 @@ class ThemeModePicker extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: _ThemeCard(
+          child: _IosThemeTile(
             label: 'Dark',
             mode: ThemeMode.dark,
             selected: currentMode == ThemeMode.dark,
@@ -30,9 +30,9 @@ class ThemeModePicker extends StatelessWidget {
             },
           ),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: 12),
         Expanded(
-          child: _ThemeCard(
+          child: _IosThemeTile(
             label: 'Light',
             mode: ThemeMode.light,
             selected: currentMode == ThemeMode.light,
@@ -42,9 +42,9 @@ class ThemeModePicker extends StatelessWidget {
             },
           ),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: 12),
         Expanded(
-          child: _ThemeCard(
+          child: _IosThemeTile(
             label: 'System',
             mode: ThemeMode.system,
             selected: currentMode == ThemeMode.system,
@@ -59,13 +59,13 @@ class ThemeModePicker extends StatelessWidget {
   }
 }
 
-class _ThemeCard extends StatelessWidget {
+class _IosThemeTile extends StatelessWidget {
   final String label;
   final ThemeMode mode;
   final bool selected;
   final VoidCallback onTap;
 
-  const _ThemeCard({
+  const _IosThemeTile({
     required this.label,
     required this.mode,
     required this.selected,
@@ -78,41 +78,47 @@ class _ThemeCard extends StatelessWidget {
 
     return GestureDetector(
       onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 110),
-        padding: const EdgeInsets.all(9),
-        decoration: BoxDecoration(
-          color: AppTheme.surfaceLow(context),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: selected ? primary : AppTheme.hairline(context),
-            width: selected ? 2.0 : 1.0,
+      child: Column(
+        children: [
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            height: 92,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: selected ? primary : AppTheme.hairline(context),
+                width: selected ? 2.2 : 1.0,
+              ),
+              boxShadow: selected
+                  ? [
+                      BoxShadow(
+                        color: primary.withAlpha(85),
+                        blurRadius: 16,
+                        spreadRadius: -2,
+                      ),
+                    ]
+                  : null,
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(18),
+              child: _buildPreview(),
+            ),
           ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              height: 54,
-              width: double.infinity,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(6),
-                child: _buildPreview(),
-              ),
+          const SizedBox(height: 8),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTheme.titleStyle(
+              context,
+              size: 13,
+              weight: selected ? FontWeight.w600 : FontWeight.w500,
+              color: selected
+                  ? AppTheme.onSurface(context)
+                  : AppTheme.dimText(context),
             ),
-            const SizedBox(height: 8),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTheme.titleStyle(
-                context,
-                size: 12.5,
-                weight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -121,73 +127,128 @@ class _ThemeCard extends StatelessWidget {
     if (mode == ThemeMode.system) {
       return const Row(
         children: [
-          Expanded(child: _MiniStudioPane(dark: true, split: true)),
-          Expanded(child: _MiniStudioPane(dark: false, split: true)),
+          Expanded(child: _MiniPhonePreview(dark: true, split: true)),
+          Expanded(child: _MiniPhonePreview(dark: false, split: true)),
         ],
       );
     }
-    return _MiniStudioPane(dark: mode == ThemeMode.dark, split: false);
+    return _MiniPhonePreview(dark: mode == ThemeMode.dark, split: false);
   }
 }
 
-class _MiniStudioPane extends StatelessWidget {
+class _MiniPhonePreview extends StatelessWidget {
   final bool dark;
   final bool split;
 
-  const _MiniStudioPane({required this.dark, required this.split});
+  const _MiniPhonePreview({required this.dark, required this.split});
 
   @override
   Widget build(BuildContext context) {
-    final bg = dark ? AppTheme.darkBg : AppTheme.lightBg;
-    final topBar =
-        dark ? AppTheme.darkSurfaceHighest : AppTheme.lightSurfaceHighest;
-    final block = dark ? AppTheme.darkSurface : AppTheme.lightSurface;
-    final border =
-        dark ? AppTheme.darkOutlineVariant : AppTheme.lightOutlineVariant;
+    final bg = dark ? const Color(0xFF141118) : const Color(0xFFF5F5F7);
+    final card = dark ? const Color(0xFF26212E) : Colors.white;
+    final line = dark ? Colors.white.withAlpha(45) : Colors.black.withAlpha(28);
 
     return Container(
-      padding: const EdgeInsets.all(6),
-      decoration: BoxDecoration(
-        color: bg,
-        border: split ? null : Border.all(color: border, width: 1),
-        borderRadius: split ? null : BorderRadius.circular(6),
-      ),
+      color: bg,
+      padding: const EdgeInsets.all(8),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Container(
-            height: 5,
-            width: split ? 16 : 30,
+            padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
-              color: topBar,
-              borderRadius: BorderRadius.circular(999),
+              color: card,
+              borderRadius: BorderRadius.circular(8),
             ),
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Container(
-                  height: 11,
-                  decoration: BoxDecoration(
-                    color: split && dark ? AppTheme.vermilion : block,
-                    borderRadius: BorderRadius.circular(3),
-                  ),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 7,
+                      height: 7,
+                      decoration: BoxDecoration(
+                        color: AppTheme.badgeBlue,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Container(
+                        height: 3.5,
+                        decoration: BoxDecoration(
+                          color: line,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              if (!split) ...[
-                const SizedBox(width: 8),
-                Container(
-                  width: 11,
-                  height: 11,
-                  decoration: const BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppTheme.vermilion,
-                  ),
+                const SizedBox(height: 5),
+                Row(
+                  children: [
+                    Container(
+                      width: 7,
+                      height: 7,
+                      decoration: BoxDecoration(
+                        color: AppTheme.badgeOrange,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Container(
+                        height: 3.5,
+                        decoration: BoxDecoration(
+                          color: line,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
-            ],
+            ),
+          ),
+          // Mini bottom glass pill
+          Container(
+            height: 12,
+            padding: const EdgeInsets.symmetric(horizontal: 5),
+            decoration: BoxDecoration(
+              color: card,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                Container(
+                  width: 5,
+                  height: 5,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppTheme.roseCrimson,
+                  ),
+                ),
+                if (!split) ...[
+                  Container(
+                    width: 5,
+                    height: 5,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: line,
+                    ),
+                  ),
+                  Container(
+                    width: 5,
+                    height: 5,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: line,
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ),
         ],
       ),

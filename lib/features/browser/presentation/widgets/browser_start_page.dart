@@ -1,10 +1,14 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/themes/app_theme.dart';
 import '../../../../core/widgets/widgets.dart';
 
-/// Editorial Browser Start screen faithfully built from Stitch `BrowserStart.html`.
+/// Apple Music × iOS 26 Liquid Glass Browser Start screen matching our approved
+/// visual showcase: frosted search pill with Paste chip + 2x2 brand-backlit
+/// Liquid Glass squircle tiles.
 class BrowserStartPage extends StatefulWidget {
   final TextEditingController urlBarController;
   final ValueChanged<String> onNavigate;
@@ -52,189 +56,169 @@ class _BrowserStartPageState extends State<BrowserStartPage> {
 
   @override
   Widget build(BuildContext context) {
+    final dark = AppTheme.isDark(context);
     final primary = AppTheme.primary(context);
 
     return AmbientBackground(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 22, 20, 24),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 118),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Editorial Kicker + Headline
-            Text(
-              'STREAM BROWSER • V2.0',
-              style: AppTheme.monoStyle(
-                context,
-                size: 11.5,
-                weight: FontWeight.w600,
-                color: primary,
-                letterSpacing: 1.0,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Capture any stream,\nanywhere.',
-              style: AppTheme.displayStyle(
-                context,
-                size: 30,
-                weight: FontWeight.w700,
-                letterSpacing: -0.8,
-                height: 1.12,
+            // Frosted Liquid Glass Search Pill
+            ClipRRect(
+              borderRadius: BorderRadius.circular(999),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  padding: const EdgeInsets.fromLTRB(16, 6, 6, 6),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(999),
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: dark
+                          ? [
+                              Colors.white.withAlpha(28),
+                              Colors.white.withAlpha(14),
+                            ]
+                          : [
+                              Colors.white.withAlpha(240),
+                              Colors.white.withAlpha(210),
+                            ],
+                    ),
+                    border: Border.all(
+                      color: _focused
+                          ? primary.withAlpha(190)
+                          : (dark
+                              ? Colors.white.withAlpha(42)
+                              : Colors.white.withAlpha(240)),
+                      width: _focused ? 1.4 : 1.0,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.search_rounded,
+                        size: 20,
+                        color: AppTheme.dimText(context),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: TextField(
+                          focusNode: _focusNode,
+                          controller: widget.urlBarController,
+                          style: AppTheme.bodyStyle(context, size: 15),
+                          decoration: InputDecoration(
+                            filled: false,
+                            isDense: true,
+                            hintText: 'Search or paste link',
+                            hintStyle: AppTheme.bodyStyle(
+                              context,
+                              size: 14.5,
+                              color: AppTheme.dimText(context),
+                            ),
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            contentPadding:
+                                const EdgeInsets.symmetric(vertical: 9),
+                          ),
+                          textInputAction: TextInputAction.go,
+                          onSubmitted: widget.onNavigate,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Material(
+                        color: dark
+                            ? Colors.white.withAlpha(32)
+                            : AppTheme.primary(context),
+                        borderRadius: BorderRadius.circular(999),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(999),
+                          onTap: _pasteFromClipboard,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 15,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(
+                                color: dark
+                                    ? Colors.white.withAlpha(50)
+                                    : Colors.transparent,
+                              ),
+                            ),
+                            child: Text(
+                              'Paste',
+                              style: AppTheme.titleStyle(
+                                context,
+                                size: 13,
+                                weight: FontWeight.w600,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 24),
 
-            // Full-Pill Tactile Omnibar with integrated Vermilion Paste chip
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 120),
-              padding: const EdgeInsets.fromLTRB(16, 5, 5, 5),
-              decoration: BoxDecoration(
-                color: AppTheme.surfaceLow(context),
-                borderRadius: BorderRadius.circular(999),
-                border: Border.all(
-                  color: _focused ? primary : AppTheme.hairline(context),
-                  width: _focused ? 1.4 : 1,
-                ),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.search_rounded,
-                    size: 20,
-                    color: AppTheme.dimText(context),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: TextField(
-                      focusNode: _focusNode,
-                      controller: widget.urlBarController,
-                      style: AppTheme.bodyStyle(context, size: 14.5),
-                      decoration: InputDecoration(
-                        filled: false,
-                        isDense: true,
-                        hintText: 'Paste URL or search web...',
-                        hintStyle: AppTheme.bodyStyle(
-                          context,
-                          size: 14,
-                          color: AppTheme.dimText(context),
-                        ),
-                        border: InputBorder.none,
-                        enabledBorder: InputBorder.none,
-                        focusedBorder: InputBorder.none,
-                        contentPadding:
-                            const EdgeInsets.symmetric(vertical: 10),
-                      ),
-                      textInputAction: TextInputAction.go,
-                      onSubmitted: widget.onNavigate,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Material(
-                    color: primary,
-                    borderRadius: BorderRadius.circular(999),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(999),
-                      onTap: _pasteFromClipboard,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 9,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.content_paste_rounded,
-                              size: 15,
-                              color: AppTheme.onPrimary(context),
-                            ),
-                            const SizedBox(width: 5),
-                            Text(
-                              'Paste',
-                              style: AppTheme.titleStyle(
-                                context,
-                                size: 12.5,
-                                weight: FontWeight.w700,
-                                color: AppTheme.onPrimary(context),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 30),
-
-            // Quick Launch Section Header
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'QUICK LAUNCH',
-                  style: AppTheme.titleStyle(
-                    context,
-                    size: 11.5,
-                    weight: FontWeight.w700,
-                    color: AppTheme.dimText(context),
-                    letterSpacing: 1.1,
-                  ),
-                ),
-                Text(
-                  '4 SOURCES',
-                  style: AppTheme.monoStyle(
-                    context,
-                    size: 11,
-                    color: AppTheme.dimText(context),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-
-            // 2x2 Sculptural Bento Tiles
+            // 2x2 Brand-Backlit Liquid Glass Squircle Grid
             Row(
               children: [
                 Expanded(
-                  child: _BentoSourceTile(
+                  child: _LiquidPlatformTile(
                     icon: Icons.play_arrow_rounded,
-                    iconColor: primary,
                     label: 'YouTube',
-                    spec: '4K • HDR',
+                    brandColor: AppTheme.kBrandYouTube,
+                    badgeColors: const [Color(0xFFFF1E3C), Color(0xFFD90429)],
                     onTap: () => widget.onNavigate('https://m.youtube.com'),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 14),
                 Expanded(
-                  child: _BentoSourceTile(
+                  child: _LiquidPlatformTile(
                     icon: Icons.music_note_rounded,
                     label: 'TikTok',
-                    spec: 'CLEAN • HD',
+                    brandColor: AppTheme.kBrandTikTok,
+                    badgeColors: const [Color(0xFF1A1E26), Color(0xFF0E2C30)],
+                    iconColor: AppTheme.kBrandTikTok,
                     onTap: () => widget.onNavigate('https://www.tiktok.com'),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             Row(
               children: [
                 Expanded(
-                  child: _BentoSourceTile(
-                    icon: Icons.photo_camera_outlined,
+                  child: _LiquidPlatformTile(
+                    icon: Icons.photo_camera_rounded,
                     label: 'Instagram',
-                    spec: 'REELS • MP4',
+                    brandColor: AppTheme.kBrandInstagram,
+                    badgeColors: const [
+                      Color(0xFFF58529),
+                      Color(0xFFDD2A7B),
+                      Color(0xFF8134AF),
+                    ],
                     onTap: () =>
                         widget.onNavigate('https://www.instagram.com'),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 14),
                 Expanded(
-                  child: _BentoSourceTile(
-                    icon: Icons.graphic_eq_rounded,
+                  child: _LiquidPlatformTile(
+                    icon: Icons.cloud_rounded,
                     label: 'SoundCloud',
-                    spec: '320K • M4A',
+                    brandColor: AppTheme.kBrandSoundCloud,
+                    badgeColors: const [Color(0xFFFF7A00), Color(0xFFFF3D00)],
                     onTap: () =>
                         widget.onNavigate('https://m.soundcloud.com'),
                   ),
@@ -248,73 +232,110 @@ class _BrowserStartPageState extends State<BrowserStartPage> {
   }
 }
 
-class _BentoSourceTile extends StatelessWidget {
+class _LiquidPlatformTile extends StatelessWidget {
   final IconData icon;
-  final Color? iconColor;
   final String label;
-  final String spec;
+  final Color brandColor;
+  final List<Color> badgeColors;
+  final Color? iconColor;
   final VoidCallback onTap;
 
-  const _BentoSourceTile({
+  const _LiquidPlatformTile({
     required this.icon,
-    this.iconColor,
     required this.label,
-    required this.spec,
+    required this.brandColor,
+    required this.badgeColors,
+    this.iconColor,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return GlassCard(
-      borderRadius: 16,
-      padding: const EdgeInsets.all(16),
-      onTap: () {
-        HapticFeedback.selectionClick();
-        onTap();
-      },
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: AppTheme.surface(context),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppTheme.hairline(context)),
-                ),
-                child: Icon(
-                  icon,
-                  color: iconColor ?? AppTheme.onSurface(context),
-                  size: 20,
+    final dark = AppTheme.isDark(context);
+
+    return AspectRatio(
+      aspectRatio: 1.0,
+      child: GlassCard(
+        borderRadius: 26,
+        accentColor: brandColor,
+        borderAlpha: dark ? 0.34 : 0.25,
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onTap();
+        },
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            // Soft bottom-center ambient brand glow behind the glass tile
+            Positioned(
+              bottom: -36,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: Container(
+                  width: 110,
+                  height: 85,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [
+                        brandColor.withAlpha(dark ? 95 : 46),
+                        brandColor.withAlpha(0),
+                      ],
+                    ),
+                  ),
                 ),
               ),
-              Icon(
-                Icons.north_east_rounded,
-                size: 16,
-                color: AppTheme.dimText(context),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 56,
+                    height: 56,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: badgeColors,
+                      ),
+                      border: Border.all(
+                        color: Colors.white.withAlpha(65),
+                        width: 1,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: brandColor.withAlpha(dark ? 110 : 70),
+                          blurRadius: 18,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
+                    ),
+                    child: Icon(
+                      icon,
+                      color: iconColor ?? Colors.white,
+                      size: 30,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTheme.titleStyle(
+                      context,
+                      size: 15.5,
+                      weight: FontWeight.w600,
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
-          const SizedBox(height: 22),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTheme.titleStyle(context, size: 15.5),
-          ),
-          const SizedBox(height: 3),
-          Text(
-            spec,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTheme.monoStyle(context, size: 11),
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -10,6 +10,9 @@ import '../../../../core/widgets/widgets.dart';
 import '../../../../main.dart';
 import '../widgets/widgets.dart';
 
+/// Apple Music × iOS 26 Liquid Glass Settings screen matching our approved
+/// visual showcase: top glossy MunDown hero card with Logo #3, 3 iOS theme
+/// tiles, and grouped vivid-badge preferences.
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
   @override
@@ -17,7 +20,7 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
-  String _cacheSize = '—';
+  String _cacheSize = 'Calculating...';
 
   bool _autoPasteUrl = true;
   bool _wifiOnly = false;
@@ -103,10 +106,8 @@ class _SettingsPageState extends State<SettingsPage> {
               'Cache cleared',
               style: AppTheme.bodyStyle(
                 context,
-                size: 13,
-                color: AppTheme.isDark(context)
-                    ? AppTheme.darkOnSurface
-                    : Colors.white,
+                size: 13.5,
+                color: Colors.white,
               ),
             ),
           ),
@@ -121,10 +122,10 @@ class _SettingsPageState extends State<SettingsPage> {
       builder: (dialogCtx) => AlertDialog(
         title: Text(
           'Clear Cache',
-          style: AppTheme.displayStyle(dialogCtx, size: 18),
+          style: AppTheme.displayStyle(dialogCtx, size: 20),
         ),
         content: Text(
-          'Removes temporary files and WebView cookies without deleting your Media Vault.',
+          'Removes temporary files and browser cookies while keeping your downloaded Library intact.',
           style: AppTheme.bodyStyle(
             dialogCtx,
             size: 14,
@@ -138,7 +139,7 @@ class _SettingsPageState extends State<SettingsPage> {
               'Cancel',
               style: AppTheme.titleStyle(
                 dialogCtx,
-                size: 13.5,
+                size: 14,
                 color: AppTheme.dimText(dialogCtx),
               ),
             ),
@@ -166,42 +167,97 @@ class _SettingsPageState extends State<SettingsPage> {
           bottom: false,
           child: Column(
             children: [
-              CyberPageHeader(
-                title: 'Settings',
-                trailing: Text(
-                  'STUDIO CONFIG',
-                  style: AppTheme.monoStyle(
-                    context,
-                    size: 11,
-                    color: AppTheme.dimText(context),
-                  ),
-                ),
-              ),
+              const CyberPageHeader(title: 'Settings'),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 6, 20, 28),
+                  padding: const EdgeInsets.fromLTRB(20, 6, 20, 118),
                   children: [
-                    // 3-Card Visual Theme Selector
-                    const SettingsSectionLabel(title: 'Appearance'),
+                    // Glossy MunDown Hero Card with Logo #3
+                    GlassCard(
+                      borderRadius: 24,
+                      accentColor: AppTheme.roseCrimson,
+                      borderAlpha: 0.24,
+                      padding: const EdgeInsets.all(16),
+                      child: Row(
+                        children: [
+                          const MunDownLogoMark(size: 54),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'MunDown',
+                                  style: AppTheme.displayStyle(
+                                    context,
+                                    size: 19,
+                                    letterSpacing: -0.3,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  'v2.1 • Local Media Vault',
+                                  style: AppTheme.bodyStyle(
+                                    context,
+                                    size: 13,
+                                    color: AppTheme.dimText(context),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 22),
+
+                    // 3 iOS Theme Preview Cards
                     ThemeModePicker(
                       currentMode: currentMode,
                       onChanged: (mode) => appState?.setThemeMode(mode),
                     ),
-                    const SizedBox(height: 22),
+                    const SizedBox(height: 24),
 
-                    // Playback & Interface
-                    const SettingsSectionLabel(title: 'Playback & Interface'),
+                    // Grouped Apple-Style Preferences
                     SettingsGroupCard(
                       children: [
                         SettingsSwitchRow(
+                          icon: Icons.picture_in_picture_alt_rounded,
+                          iconAccent: AppTheme.badgeCrimson,
                           title: 'Picture-in-Picture',
                           subtitle: 'Continue playback in background',
                           value: _pipEnabled,
                           onChanged: _togglePip,
                         ),
                         SettingsSwitchRow(
-                          title: 'Compact List View',
-                          subtitle: 'Use denser rows in Media Vault',
+                          icon: Icons.wifi_rounded,
+                          iconAccent: AppTheme.badgeBlue,
+                          title: 'Wi-Fi Only',
+                          subtitle: 'Pause downloads on cellular data',
+                          value: _wifiOnly,
+                          onChanged: (v) async {
+                            setState(() => _wifiOnly = v);
+                            final prefs = await SharedPreferences.getInstance();
+                            await prefs.setBool('wifi_only', v);
+                          },
+                        ),
+                        SettingsSwitchRow(
+                          icon: Icons.content_paste_rounded,
+                          iconAccent: AppTheme.badgeGreen,
+                          title: 'Auto-Paste Link',
+                          subtitle: 'Detect links from clipboard',
+                          value: _autoPasteUrl,
+                          onChanged: (v) async {
+                            setState(() => _autoPasteUrl = v);
+                            final prefs = await SharedPreferences.getInstance();
+                            await prefs.setBool('auto_paste', v);
+                          },
+                        ),
+                        SettingsSwitchRow(
+                          icon: Icons.view_agenda_rounded,
+                          iconAccent: AppTheme.badgeIndigo,
+                          title: 'Compact Library',
+                          subtitle: 'Show denser rows in list mode',
                           value: _compactList,
                           onChanged: (v) async {
                             setState(() => _compactList = v);
@@ -211,106 +267,27 @@ class _SettingsPageState extends State<SettingsPage> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 22),
+                    const SizedBox(height: 16),
 
-                    // Capture & Storage
-                    const SettingsSectionLabel(title: 'Capture & Storage'),
+                    // Storage & Cache
                     SettingsGroupCard(
                       children: [
-                        SettingsSwitchRow(
-                          title: 'Auto-paste URL',
-                          subtitle: 'Read links from clipboard on launch',
-                          value: _autoPasteUrl,
-                          onChanged: (v) async {
-                            setState(() => _autoPasteUrl = v);
-                            final prefs = await SharedPreferences.getInstance();
-                            await prefs.setBool('auto_paste', v);
-                          },
-                        ),
-                        SettingsSwitchRow(
-                          title: 'WiFi Only Downloads',
-                          subtitle: 'Pause active streams on cellular',
-                          value: _wifiOnly,
-                          onChanged: (v) async {
-                            setState(() => _wifiOnly = v);
-                            final prefs = await SharedPreferences.getInstance();
-                            await prefs.setBool('wifi_only', v);
-                          },
-                        ),
                         SettingsTileRow(
+                          icon: Icons.cleaning_services_rounded,
+                          iconAccent: AppTheme.badgeOrange,
                           title: 'Clear Cache',
-                          trailing: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 9,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppTheme.surface(context),
-                              borderRadius: BorderRadius.circular(5),
-                              border: Border.all(
-                                color: AppTheme.hairline(context),
-                              ),
-                            ),
-                            child: Text(
-                              _cacheSize,
-                              style: AppTheme.monoStyle(
-                                context,
-                                size: 11.5,
-                                color: AppTheme.dimText(context),
-                              ),
+                          subtitle: 'Temporary files & cookies',
+                          trailing: Text(
+                            _cacheSize,
+                            style: AppTheme.monoStyle(
+                              context,
+                              size: 13,
+                              color: AppTheme.dimText(context),
                             ),
                           ),
                           onTap: () => _showClearCacheDialog(context),
                         ),
                       ],
-                    ),
-                    const SizedBox(height: 22),
-
-                    // Signature MunDown v2.0 Brand Card
-                    GlassCard(
-                      borderRadius: 16,
-                      padding: const EdgeInsets.all(16),
-                      child: Row(
-                        children: [
-                          const MunDownLogoMark(size: 40),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'MunDown v2.0',
-                                  style: AppTheme.displayStyle(
-                                    context,
-                                    size: 16,
-                                    letterSpacing: -0.2,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  'LOCAL-FIRST • ZERO TELEMETRY',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppTheme.monoStyle(
-                                    context,
-                                    size: 10.5,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            'BUILD 2026',
-                            style: AppTheme.monoStyle(
-                              context,
-                              size: 11,
-                              weight: FontWeight.w600,
-                              color: AppTheme.primary(context),
-                            ),
-                          ),
-                        ],
-                      ),
                     ),
                   ],
                 ),

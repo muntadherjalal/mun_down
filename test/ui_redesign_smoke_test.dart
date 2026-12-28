@@ -18,7 +18,7 @@ void main() {
   }
 
   testWidgets(
-    'MunDown Studio v2.0 UI renders cleanly without overflow in Dark & Light mode',
+    'Apple Music x iOS 26 Liquid Glass UI renders cleanly in Dark & Light mode',
     (tester) async {
       tester.view.physicalSize = const Size(375, 812);
       tester.view.devicePixelRatio = 1.0;
@@ -56,15 +56,15 @@ void main() {
             theme: theme,
           ),
         );
-        expect(find.text('Capture Stream'), findsOneWidget);
+        expect(find.text('Download Media'), findsOneWidget);
 
         await tester.pumpWidget(
           wrapTheme(
             DownloadActiveCard(
               entity: const DownloadEntity(
                 id: '1',
-                originalUrl: 'https://vimeo.com/123456',
-                title: 'Industrial Form: Analog Optics & Tactile Hardware',
+                originalUrl: 'https://youtube.com/watch?v=123',
+                title: 'Midnight Sessions',
                 progress: 0.68,
                 savePath: '/tmp/video.mp4',
                 status: DownloadStatus.downloading,
@@ -79,14 +79,14 @@ void main() {
           ),
         );
         expect(find.text('68%'), findsOneWidget);
-        expect(find.text('DOWNLOADING • HD'), findsOneWidget);
+        expect(find.text('Pause'), findsOneWidget);
 
         await tester.pumpWidget(
           wrapTheme(
             FilesControlBar(
               currentFilter: LibraryFilter.all,
               onFilterChanged: (_) {},
-              viewMode: ViewMode.list,
+              viewMode: ViewMode.grid,
               onViewModeChanged: (_) {},
             ),
             theme: theme,
@@ -114,10 +114,10 @@ void main() {
         await tester.pumpWidget(
           wrapTheme(EmptyFilesWidget(onBrowseTap: () {}), theme: theme),
         );
-        expect(find.text('Your Media Vault is empty.'), findsOneWidget);
+        expect(find.text('Your Library is Empty'), findsOneWidget);
 
         await tester.pumpWidget(
-          wrapTheme(const Center(child: MunDownLogoMark(size: 48)), theme: theme),
+          wrapTheme(const Center(child: MunDownLogoMark(size: 56)), theme: theme),
         );
 
         urlController.dispose();

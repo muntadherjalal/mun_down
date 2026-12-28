@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../themes/app_theme.dart';
-import 'mundown_logo_mark.dart';
 
-/// Unified MunDown Studio top bar pairing the geometric [MunDownLogoMark]
-/// with `WixMadeforDisplay` headline typography and a right-aligned monospace
-/// telemetry badge or action control.
+/// Authentic Apple iOS 26 Large Title page header (`32px Bold`, tight tracking)
+/// with optional muted subtitle and floating Liquid Glass trailing action pill.
 class CyberPageHeader extends StatelessWidget {
   final IconData? icon;
   final String title;
@@ -23,11 +21,10 @@ class CyberPageHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 10),
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 8),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const MunDownLogoMark(size: 32),
-          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -39,22 +36,25 @@ class CyberPageHeader extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: AppTheme.displayStyle(
                     context,
-                    size: 20,
+                    size: 32,
                     weight: FontWeight.w700,
-                    letterSpacing: -0.35,
+                    letterSpacing: -0.75,
                   ),
                 ),
-                if (subtitle != null && subtitle!.isNotEmpty)
+                if (subtitle != null && subtitle!.isNotEmpty) ...[
+                  const SizedBox(height: 2),
                   Text(
                     subtitle!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTheme.monoStyle(
                       context,
-                      size: 11,
+                      size: 13.5,
+                      weight: FontWeight.w500,
                       color: AppTheme.dimText(context),
                     ),
                   ),
+                ],
               ],
             ),
           ),

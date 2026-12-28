@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../../core/themes/app_theme.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../domain/entities/download_entity.dart';
 
-/// Hero Media Telemetry Card faithfully built from Stitch `DownloadsStudio.html`:
-/// - Full-bleed 16:9 thumbnail preview with top-left monospace status tag
-/// - Crisp hairline-separated kinetic telemetry section (`68%` in RedHatMono
-///   Vermilion + `32.4 MB / 48.0 MB` + precision recessed pill bar)
-/// - Tactile primary Vermilion Pause/Resume button + bordered Cancel button
+/// Apple Music Now-Playing inspired Liquid Glass Hero Download Card matching
+/// our approved iOS 26 showcase:
+/// - Rounded 16:9 artwork casting a warm ambient crimson-plum glow behind it
+/// - Clean Apple title & tabular subtitle (`1080p HD • 32.4 / 48.0 MB`)
+/// - Luminous Rose-Crimson progress bar with right-aligned percentage (`68%`)
+/// - Twin frosted Liquid Glass pill buttons (`Pause`/`Resume` & `Cancel`)
 class DownloadActiveCard extends StatelessWidget {
   final DownloadEntity entity;
   final bool isPaused;
@@ -30,222 +32,157 @@ class DownloadActiveCard extends StatelessWidget {
     return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
   }
 
-  String _hostFromUrl(String url) {
-    try {
-      final host = Uri.parse(url).host.replaceFirst('www.', '');
-      return host.isNotEmpty ? host : 'direct stream';
-    } catch (_) {
-      return 'direct stream';
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
+    final dark = AppTheme.isDark(context);
     final pct = (entity.progress * 100).clamp(0, 100).round();
-    final primary = AppTheme.primary(context);
-    final statusAccent = isPaused ? AppTheme.warning(context) : primary;
+    final accent =
+        isPaused ? AppTheme.warning(context) : AppTheme.primary(context);
     final title = entity.title.isNotEmpty
         ? entity.title
-        : (isPaused ? 'Paused Stream' : 'Capturing Stream…');
+        : (isPaused ? 'Paused Download' : 'Downloading Media');
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 118),
       children: [
         GlassCard(
-          borderRadius: 16,
-          padding: const EdgeInsets.all(16),
+          borderRadius: 28,
+          accentColor: accent,
+          borderAlpha: dark ? 0.24 : 0.16,
+          padding: const EdgeInsets.all(18),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // 16:9 Thumbnail Frame + Status Pill
-              AspectRatio(
-                aspectRatio: 16 / 9,
+              // Rounded 16:9 Artwork with Ambient Crimson Glow
+              Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(18),
+                  boxShadow: [
+                    BoxShadow(
+                      color: accent.withAlpha(dark ? 95 : 55),
+                      blurRadius: 30,
+                      spreadRadius: -6,
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
+                ),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      _HeroThumbnail(
-                        thumbnailUrl: entity.thumbnailUrl,
-                        fallbackIcon: isPaused
-                            ? Icons.pause_rounded
-                            : Icons.downloading_rounded,
-                      ),
-                      Positioned(
-                        top: 10,
-                        left: 10,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 9,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isPaused
-                                ? AppTheme.surfaceLowest(context).withAlpha(230)
-                                : AppTheme.primaryContainer(context),
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(
-                              color: statusAccent.withAlpha(90),
-                            ),
-                          ),
-                          child: Text(
-                            isPaused ? 'PAUSED • STREAM' : 'DOWNLOADING • HD',
-                            style: AppTheme.monoStyle(
-                              context,
-                              size: 10.5,
-                              weight: FontWeight.w600,
-                              color: isPaused
-                                  ? AppTheme.warning(context)
-                                  : AppTheme.onPrimaryContainer(context),
-                              letterSpacing: 0.7,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
+                  borderRadius: BorderRadius.circular(18),
+                  child: AspectRatio(
+                    aspectRatio: 16 / 9,
+                    child: _ArtworkFrame(
+                      thumbnailUrl: entity.thumbnailUrl,
+                      accentColor: accent,
+                      fallbackIcon: isPaused
+                          ? Icons.pause_rounded
+                          : Icons.music_video_rounded,
+                    ),
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 18),
 
-              // Media Title & Host Telemetry
+              // Title & Quality/Size Subtitle
               Text(
                 title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: AppTheme.titleStyle(
                   context,
-                  size: 16,
-                  weight: FontWeight.w600,
+                  size: 18,
+                  weight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
-                '${_hostFromUrl(entity.originalUrl)} • LOCAL VAULT',
+                '${isPaused ? 'Paused' : 'HD Media'} • ${_formatBytes(entity.receivedBytes)} / ${_formatBytes(entity.totalBytes)}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTheme.monoStyle(context, size: 11.5),
+                style: AppTheme.monoStyle(
+                  context,
+                  size: 13,
+                  color: AppTheme.dimText(context),
+                ),
               ),
               const SizedBox(height: 16),
 
-              // Hairline Divider + Kinetic Progress Telemetry
-              Container(
-                padding: const EdgeInsets.only(top: 14),
-                decoration: BoxDecoration(
-                  border: Border(
-                    top: BorderSide(color: AppTheme.hairline(context)),
-                  ),
-                ),
-                child: Column(
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.baseline,
-                      textBaseline: TextBaseline.alphabetic,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          '$pct%',
-                          style: AppTheme.monoStyle(
-                            context,
-                            size: 28,
-                            weight: FontWeight.w700,
-                            color: statusAccent,
-                            letterSpacing: -0.5,
-                          ),
-                        ),
-                        Flexible(
-                          child: Text(
-                            '${_formatBytes(entity.receivedBytes)} / ${_formatBytes(entity.totalBytes)}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTheme.monoStyle(
-                              context,
-                              size: 13,
-                              weight: FontWeight.w500,
-                              color: AppTheme.onSurface(context),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-
-                    // Precision Recessed Progress Bar
-                    Container(
-                      height: 10,
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(2),
+              // Luminous Crimson Progress Bar + Percentage
+              Row(
+                children: [
+                  Expanded(
+                    child: Container(
+                      height: 7,
                       decoration: BoxDecoration(
-                        color: AppTheme.surfaceHighest(context),
+                        color: dark
+                            ? Colors.white.withAlpha(28)
+                            : Colors.black.withAlpha(18),
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: LayoutBuilder(
                         builder: (context, constraints) => Align(
                           alignment: Alignment.centerLeft,
                           child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 180),
+                            duration: const Duration(milliseconds: 220),
                             curve: const Cubic(0.25, 1, 0.5, 1),
                             width: constraints.maxWidth *
-                                entity.progress.clamp(0.02, 1.0),
+                                entity.progress.clamp(0.03, 1.0),
                             decoration: BoxDecoration(
-                              color: statusAccent,
                               borderRadius: BorderRadius.circular(999),
+                              gradient: LinearGradient(
+                                colors: isPaused
+                                    ? [
+                                        AppTheme.warning(context),
+                                        const Color(0xFFFFB84D),
+                                      ]
+                                    : const [
+                                        AppTheme.roseCrimson,
+                                        AppTheme.roseCrimsonBright,
+                                      ],
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: accent.withAlpha(140),
+                                  blurRadius: 10,
+                                ),
+                              ],
                             ),
                           ),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          isPaused ? 'SUSPENDED' : 'ACTIVE STREAM',
-                          style: AppTheme.monoStyle(context, size: 11),
-                        ),
-                        Text(
-                          '${100 - pct}% REMAINING',
-                          style: AppTheme.monoStyle(context, size: 11),
-                        ),
-                      ],
+                  ),
+                  const SizedBox(width: 12),
+                  Text(
+                    '$pct%',
+                    style: AppTheme.monoStyle(
+                      context,
+                      size: 13.5,
+                      weight: FontWeight.w600,
+                      color: AppTheme.onSurface(context),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
               const SizedBox(height: 18),
 
-              // Tactile Primary Pause/Resume + Secondary Cancel
+              // Twin Frosted Liquid Glass Pill Controls
               Row(
                 children: [
                   Expanded(
-                    child: CyberGradientButton(
-                      label: isPaused ? 'Resume' : 'Pause',
+                    child: _LiquidPillAction(
                       icon: isPaused
                           ? Icons.play_arrow_rounded
                           : Icons.pause_rounded,
-                      height: 46,
-                      borderRadius: 12,
-                      onPressed: onPrimaryAction,
+                      label: isPaused ? 'Resume' : 'Pause',
+                      emphasized: isPaused,
+                      onTap: onPrimaryAction,
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  SizedBox(
-                    height: 46,
-                    child: OutlinedButton(
-                      onPressed: onCancel,
-                      style: OutlinedButton.styleFrom(
-                        backgroundColor: AppTheme.surface(context),
-                        foregroundColor: AppTheme.onSurface(context),
-                        side: BorderSide(color: AppTheme.hairline(context)),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        padding: const EdgeInsets.symmetric(horizontal: 18),
-                      ),
-                      child: Text(
-                        'Cancel',
-                        style: AppTheme.titleStyle(context, size: 14),
-                      ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _LiquidPillAction(
+                      label: 'Cancel',
+                      onTap: onCancel,
                     ),
                   ),
                 ],
@@ -258,33 +195,106 @@ class DownloadActiveCard extends StatelessWidget {
   }
 }
 
-class _HeroThumbnail extends StatelessWidget {
+class _LiquidPillAction extends StatelessWidget {
+  final IconData? icon;
+  final String label;
+  final bool emphasized;
+  final VoidCallback onTap;
+
+  const _LiquidPillAction({
+    this.icon,
+    required this.label,
+    this.emphasized = false,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = AppTheme.isDark(context);
+
+    return Material(
+      color: emphasized
+          ? AppTheme.primary(context)
+          : (dark
+              ? Colors.white.withAlpha(24)
+              : Colors.black.withAlpha(14)),
+      borderRadius: BorderRadius.circular(999),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(999),
+        onTap: () {
+          HapticFeedback.lightImpact();
+          onTap();
+        },
+        child: Container(
+          height: 46,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(
+              color: emphasized
+                  ? Colors.white.withAlpha(55)
+                  : (dark
+                      ? Colors.white.withAlpha(42)
+                      : Colors.black.withAlpha(18)),
+              width: 1,
+            ),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (icon != null) ...[
+                Icon(
+                  icon,
+                  size: 19,
+                  color: emphasized ? Colors.white : AppTheme.onSurface(context),
+                ),
+                const SizedBox(width: 6),
+              ],
+              Text(
+                label,
+                style: AppTheme.titleStyle(
+                  context,
+                  size: 14.5,
+                  weight: FontWeight.w600,
+                  color: emphasized ? Colors.white : AppTheme.onSurface(context),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ArtworkFrame extends StatelessWidget {
   final String? thumbnailUrl;
+  final Color accentColor;
   final IconData fallbackIcon;
 
-  const _HeroThumbnail({
+  const _ArtworkFrame({
     required this.thumbnailUrl,
+    required this.accentColor,
     required this.fallbackIcon,
   });
 
   @override
   Widget build(BuildContext context) {
     final fallback = Container(
-      color: AppTheme.surface(context),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            accentColor.withAlpha(120),
+            const Color(0xFF281224),
+          ],
+        ),
+      ),
       child: Center(
-        child: Container(
-          width: 56,
-          height: 56,
-          decoration: BoxDecoration(
-            color: AppTheme.surfaceHigh(context),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppTheme.hairline(context)),
-          ),
-          child: Icon(
-            fallbackIcon,
-            color: AppTheme.primary(context),
-            size: 28,
-          ),
+        child: Icon(
+          fallbackIcon,
+          color: Colors.white.withAlpha(220),
+          size: 46,
         ),
       ),
     );

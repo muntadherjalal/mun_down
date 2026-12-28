@@ -9,7 +9,8 @@ import '../../../files/presentation/pages/files_page.dart';
 import '../../../settings/presentation/pages/settings_page.dart';
 import '../widgets/widgets.dart';
 
-/// Root scaffold with a 4-tab Cyber Glass bottom navigation dock.
+/// Root scaffold with floating iOS 26 Liquid Glass tab bar (`extendBody: true`
+/// so media cards glide seamlessly beneath the refractive glass capsule).
 class MainScaffold extends StatefulWidget {
   const MainScaffold({super.key});
   @override
@@ -42,6 +43,7 @@ class _MainScaffoldState extends State<MainScaffold> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBody: true,
       body: BlocProvider<DownloaderBloc>.value(
         value: _downloaderBloc,
         child: PageView(

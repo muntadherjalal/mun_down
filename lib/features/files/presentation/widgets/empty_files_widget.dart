@@ -12,35 +12,28 @@ class EmptyFilesWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 118),
         child: GlassCard(
-          borderRadius: 18,
+          borderRadius: 28,
+          accentColor: AppTheme.roseCrimson,
           padding: const EdgeInsets.all(24),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const MunDownLogoMark(size: 42),
-                  Text(
-                    '0 FILES',
-                    style: AppTheme.monoStyle(context, size: 11),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
+              const MunDownLogoMark(size: 64),
+              const SizedBox(height: 18),
               Text(
-                'Your Media Vault is empty.',
+                'Your Library is Empty',
+                textAlign: TextAlign.center,
                 style: AppTheme.displayStyle(context, size: 22),
               ),
               const SizedBox(height: 8),
               Text(
-                'Downloaded videos and audio tracks are stored locally here with optional Face ID vault protection.',
+                'Downloaded videos and audio tracks appear here with offline playback and Face ID Vault.',
+                textAlign: TextAlign.center,
                 style: AppTheme.bodyStyle(
                   context,
-                  size: 13.5,
+                  size: 14,
                   color: AppTheme.dimText(context),
                 ),
               ),
@@ -48,9 +41,9 @@ class EmptyFilesWidget extends StatelessWidget {
                 const SizedBox(height: 22),
                 CyberGradientButton(
                   label: 'Browse Media',
-                  icon: Icons.explore_outlined,
-                  height: 46,
-                  borderRadius: 12,
+                  icon: Icons.explore_rounded,
+                  height: 50,
+                  borderRadius: 999,
                   onPressed: onBrowseTap,
                 ),
               ],

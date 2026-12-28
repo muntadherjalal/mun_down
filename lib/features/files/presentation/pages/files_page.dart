@@ -18,7 +18,8 @@ enum LibraryFilter { all, video, audio }
 
 enum ViewMode { list, grid }
 
-/// Offline Media Vault built from Stitch `MediaLibraryVault.html`.
+/// Apple Music × iOS 26 Liquid Glass Media Library defaulting to full-bleed
+/// poster Grid view with frosted Face ID Vault cards.
 class FilesPage extends StatefulWidget {
   final VoidCallback? onRefreshRequested;
   final VoidCallback? onBrowseTap;
@@ -39,7 +40,7 @@ class FilesPageState extends State<FilesPage>
   bool _loading = true;
 
   LibraryFilter _currentFilter = LibraryFilter.all;
-  ViewMode _viewMode = ViewMode.list;
+  ViewMode _viewMode = ViewMode.grid;
 
   @override
   bool get wantKeepAlive => true;
@@ -79,7 +80,7 @@ class FilesPageState extends State<FilesPage>
   ) async {
     if (!lockedFiles.contains(file.path)) return true;
     final ok = await BiometricHelper.authenticate(
-      reason: 'Authenticate to access "${file.displayTitle}"',
+      reason: 'Authenticate to unlock "${file.displayTitle}"',
     );
     if (!ok && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -88,7 +89,7 @@ class FilesPageState extends State<FilesPage>
             'Authentication failed',
             style: AppTheme.bodyStyle(
               context,
-              size: 13,
+              size: 13.5,
               color: AppTheme.error(context),
             ),
           ),
@@ -138,7 +139,7 @@ class FilesPageState extends State<FilesPage>
             Icon(
               isNowLocked ? Icons.lock_rounded : Icons.lock_open_rounded,
               color: AppTheme.primary(context),
-              size: 17,
+              size: 18,
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -150,10 +151,8 @@ class FilesPageState extends State<FilesPage>
                 overflow: TextOverflow.ellipsis,
                 style: AppTheme.bodyStyle(
                   context,
-                  size: 13,
-                  color: AppTheme.isDark(context)
-                      ? AppTheme.darkOnSurface
-                      : Colors.white,
+                  size: 13.5,
+                  color: Colors.white,
                 ),
               ),
             ),
@@ -180,10 +179,8 @@ class FilesPageState extends State<FilesPage>
               '${file.displayTitle} deleted',
               style: AppTheme.bodyStyle(
                 context,
-                size: 13,
-                color: AppTheme.isDark(context)
-                    ? AppTheme.darkOnSurface
-                    : Colors.white,
+                size: 13.5,
+                color: Colors.white,
               ),
             ),
           ),
@@ -199,7 +196,7 @@ class FilesPageState extends State<FilesPage>
       builder: (dialogCtx) => AlertDialog(
         title: Text(
           'Delete File',
-          style: AppTheme.displayStyle(dialogCtx, size: 18),
+          style: AppTheme.displayStyle(dialogCtx, size: 20),
         ),
         content: RichText(
           text: TextSpan(
@@ -226,7 +223,7 @@ class FilesPageState extends State<FilesPage>
               'Cancel',
               style: AppTheme.titleStyle(
                 dialogCtx,
-                size: 13.5,
+                size: 14,
                 color: AppTheme.dimText(dialogCtx),
               ),
             ),
@@ -236,9 +233,6 @@ class FilesPageState extends State<FilesPage>
             style: ElevatedButton.styleFrom(
               backgroundColor: AppTheme.error(dialogCtx),
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
             ),
             child: const Text('Delete'),
           ),
@@ -264,9 +258,9 @@ class FilesPageState extends State<FilesPage>
         builder: (context, state) {
           final lockedFiles =
               state is FilesLoaded ? state.lockedFiles : <String>{};
-          final summaryText = _loading
-              ? '...'
-              : '${_files.length} file${_files.length == 1 ? '' : 's'} • ${_formatTotalSize()}';
+          final subtitle = _loading
+              ? null
+              : '${_files.length} item${_files.length == 1 ? '' : 's'} • ${_formatTotalSize()}';
 
           return BlocListener<DownloaderBloc, DownloaderState>(
             listener: (context, downloaderState) {
@@ -281,17 +275,16 @@ class FilesPageState extends State<FilesPage>
                   child: Column(
                     children: [
                       CyberPageHeader(
-                        title: 'Media Vault',
-                        trailing: GestureDetector(
-                          onTap: _loadFiles,
-                          child: Text(
-                            summaryText,
-                            style: AppTheme.monoStyle(
-                              context,
-                              size: 11.5,
-                              color: AppTheme.dimText(context),
-                            ),
+                        title: 'Library',
+                        subtitle: subtitle,
+                        trailing: IconButton(
+                          onPressed: _loadFiles,
+                          icon: Icon(
+                            Icons.refresh_rounded,
+                            color: AppTheme.dimText(context),
+                            size: 22,
                           ),
+                          tooltip: 'Refresh',
                         ),
                       ),
                       FilesControlBar(
@@ -339,15 +332,20 @@ class FilesPageState extends State<FilesPage>
       color: AppTheme.primary(context),
       backgroundColor: AppTheme.surfaceLow(context),
       onRefresh: _loadFiles,
-      child: _viewMode == ViewMode.list
-          ? ListView.separated(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+      child: _viewMode == ViewMode.grid
+          ? GridView.builder(
+              padding: const EdgeInsets.fromLTRB(20, 2, 20, 118),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                crossAxisSpacing: 14,
+                mainAxisSpacing: 14,
+                childAspectRatio: 0.96,
+              ),
               itemCount: displayedFiles.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 14),
               itemBuilder: (context, index) {
                 final file = displayedFiles[index];
                 final isLocked = lockedFiles.contains(file.path);
-                return FileListCard(
+                return FileGridCard(
                   file: file,
                   isLocked: isLocked,
                   onOpen: () => _openFile(file, lockedFiles),
@@ -357,19 +355,14 @@ class FilesPageState extends State<FilesPage>
                 );
               },
             )
-          : GridView.builder(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
-                childAspectRatio: 0.78,
-              ),
+          : ListView.separated(
+              padding: const EdgeInsets.fromLTRB(20, 2, 20, 118),
               itemCount: displayedFiles.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
                 final file = displayedFiles[index];
                 final isLocked = lockedFiles.contains(file.path);
-                return FileGridCard(
+                return FileListCard(
                   file: file,
                   isLocked: isLocked,
                   onOpen: () => _openFile(file, lockedFiles),

@@ -1,11 +1,13 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/themes/app_theme.dart';
 import '../pages/files_page.dart';
 
-/// Segmented filter tray + single square view-mode button matching Stitch
-/// `MediaLibraryVault.html`.
+/// Full-width iOS 26 Liquid Glass segmented pill (`All` / `Video` / `Audio`)
+/// matching our approved Apple Music × iOS 26 showcase.
 class FilesControlBar extends StatelessWidget {
   final LibraryFilter currentFilter;
   final ValueChanged<LibraryFilter> onFilterChanged;
@@ -22,70 +24,83 @@ class FilesControlBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dark = AppTheme.isDark(context);
+
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+      padding: const EdgeInsets.fromLTRB(20, 6, 20, 14),
       child: Row(
         children: [
-          Flexible(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color: AppTheme.surfaceLow(context),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppTheme.hairline(context)),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _FilterTab(
-                      label: 'All',
-                      selected: currentFilter == LibraryFilter.all,
-                      onTap: () => onFilterChanged(LibraryFilter.all),
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(999),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                child: Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: dark
+                        ? Colors.white.withAlpha(20)
+                        : Colors.black.withAlpha(12),
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(
+                      color: dark
+                          ? Colors.white.withAlpha(32)
+                          : Colors.white.withAlpha(210),
                     ),
-                    const SizedBox(width: 4),
-                    _FilterTab(
-                      label: 'Video',
-                      selected: currentFilter == LibraryFilter.video,
-                      onTap: () => onFilterChanged(LibraryFilter.video),
-                    ),
-                    const SizedBox(width: 4),
-                    _FilterTab(
-                      label: 'Audio',
-                      selected: currentFilter == LibraryFilter.audio,
-                      onTap: () => onFilterChanged(LibraryFilter.audio),
-                    ),
-                  ],
+                  ),
+                  child: Row(
+                    children: [
+                      _SegmentPill(
+                        label: 'All',
+                        selected: currentFilter == LibraryFilter.all,
+                        onTap: () => onFilterChanged(LibraryFilter.all),
+                      ),
+                      _SegmentPill(
+                        label: 'Video',
+                        selected: currentFilter == LibraryFilter.video,
+                        onTap: () => onFilterChanged(LibraryFilter.video),
+                      ),
+                      _SegmentPill(
+                        label: 'Audio',
+                        selected: currentFilter == LibraryFilter.audio,
+                        onTap: () => onFilterChanged(LibraryFilter.audio),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
-          const Spacer(),
           const SizedBox(width: 10),
           Material(
-            color: AppTheme.surfaceLow(context),
-            borderRadius: BorderRadius.circular(12),
+            color: dark
+                ? Colors.white.withAlpha(20)
+                : Colors.white.withAlpha(220),
+            shape: const CircleBorder(),
             child: InkWell(
-              borderRadius: BorderRadius.circular(12),
+              customBorder: const CircleBorder(),
               onTap: () {
                 HapticFeedback.selectionClick();
                 onViewModeChanged(
-                  viewMode == ViewMode.list ? ViewMode.grid : ViewMode.list,
+                  viewMode == ViewMode.grid ? ViewMode.list : ViewMode.grid,
                 );
               },
               child: Container(
-                width: 38,
-                height: 38,
+                width: 40,
+                height: 40,
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppTheme.hairline(context)),
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: dark
+                        ? Colors.white.withAlpha(34)
+                        : Colors.black.withAlpha(14),
+                  ),
                 ),
                 child: Icon(
-                  viewMode == ViewMode.list
-                      ? Icons.grid_view_rounded
-                      : Icons.view_agenda_outlined,
-                  size: 18,
+                  viewMode == ViewMode.grid
+                      ? Icons.view_list_rounded
+                      : Icons.grid_view_rounded,
+                  size: 19,
                   color: AppTheme.onSurface(context),
                 ),
               ),
@@ -97,12 +112,12 @@ class FilesControlBar extends StatelessWidget {
   }
 }
 
-class _FilterTab extends StatelessWidget {
+class _SegmentPill extends StatelessWidget {
   final String label;
   final bool selected;
   final VoidCallback onTap;
 
-  const _FilterTab({
+  const _SegmentPill({
     required this.label,
     required this.selected,
     required this.onTap,
@@ -110,27 +125,47 @@ class _FilterTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () {
-        HapticFeedback.selectionClick();
-        onTap();
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 110),
-        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
-        decoration: BoxDecoration(
-          color: selected ? AppTheme.surfaceHighest(context) : Colors.transparent,
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Text(
-          label,
-          style: AppTheme.titleStyle(
-            context,
-            size: 12.5,
-            weight: FontWeight.w600,
+    final dark = AppTheme.isDark(context);
+
+    return Expanded(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onTap();
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          curve: const Cubic(0.2, 0.8, 0.2, 1),
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          decoration: BoxDecoration(
             color: selected
-                ? AppTheme.onSurface(context)
-                : AppTheme.dimText(context),
+                ? (dark ? Colors.white.withAlpha(42) : Colors.white)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(999),
+            border: selected
+                ? Border.all(
+                    color: dark
+                        ? Colors.white.withAlpha(56)
+                        : Colors.black.withAlpha(12),
+                    width: 0.8,
+                  )
+                : null,
+          ),
+          child: Center(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTheme.titleStyle(
+                context,
+                size: 13.5,
+                weight: selected ? FontWeight.w600 : FontWeight.w500,
+                color: selected
+                    ? AppTheme.onSurface(context)
+                    : AppTheme.dimText(context),
+              ),
+            ),
           ),
         ),
       ),

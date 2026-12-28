@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -5,9 +7,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/themes/app_theme.dart';
 import '../../../downloader/presentation/bloc/downloader_bloc.dart';
 
-/// Unified floating full-pill 4-tab navigation dock matching MunDown Studio
-/// `DESIGN.md` — solid Electric Vermilion active capsule on a 1px hairline
-/// obsidian/paper dock with deep floating elevation.
+/// Authentic Apple iOS 26 Liquid Glass floating pill tab bar:
+/// - High-blur frosted refractive capsule floating cleanly over scrolling media
+/// - Luminous specular top-rim highlight
+/// - Curved translucent glass lens bubble behind the active Rose-Crimson tab
 class CyberBottomNav extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTabTapped;
@@ -29,75 +32,103 @@ class CyberBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dark = AppTheme.isDark(context);
     final bottomInset = MediaQuery.of(context).padding.bottom;
 
-    return Container(
-      color: AppTheme.background(context),
+    return Padding(
       padding: EdgeInsets.fromLTRB(
         18,
-        8,
+        0,
         18,
-        bottomInset > 0 ? bottomInset + 6 : 14,
+        bottomInset > 0 ? bottomInset + 6 : 16,
       ),
       child: Container(
-        padding: const EdgeInsets.all(5),
         decoration: BoxDecoration(
-          color: AppTheme.surfaceLow(context),
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: AppTheme.hairline(context), width: 1),
           boxShadow: AppTheme.dockShadow(context),
         ),
-        child: Row(
-          children: [
-            _DockTab(
-              icon: Icons.explore_outlined,
-              activeIcon: Icons.explore_rounded,
-              label: 'Browser',
-              isSelected: currentIndex == 0,
-              onTap: () => _handleTap(0),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(999),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 30, sigmaY: 30),
+            child: Container(
+              padding: const EdgeInsets.all(5),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(999),
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: dark
+                      ? [
+                          const Color(0xFF2E2736).withAlpha(205),
+                          const Color(0xFF191420).withAlpha(220),
+                        ]
+                      : [
+                          Colors.white.withAlpha(232),
+                          const Color(0xFFF3F2F7).withAlpha(224),
+                        ],
+                ),
+                border: Border.all(
+                  color: dark
+                      ? Colors.white.withAlpha(48)
+                      : Colors.white.withAlpha(245),
+                  width: 1.1,
+                ),
+              ),
+              child: Row(
+                children: [
+                  _LiquidTabItem(
+                    icon: Icons.explore_outlined,
+                    activeIcon: Icons.explore_rounded,
+                    label: 'Browser',
+                    isSelected: currentIndex == 0,
+                    onTap: () => _handleTap(0),
+                  ),
+                  BlocBuilder<DownloaderBloc, DownloaderState>(
+                    bloc: downloaderBloc,
+                    builder: (context, state) {
+                      final isActive = state is DownloaderFetchingState ||
+                          state is DownloaderProgressState ||
+                          state is DownloaderPausedState;
+                      final isPaused = state is DownloaderPausedState;
+                      return _LiquidTabItem(
+                        icon: Icons.arrow_circle_down_outlined,
+                        activeIcon: Icons.arrow_circle_down_rounded,
+                        label: 'Downloads',
+                        isSelected: currentIndex == 1,
+                        onTap: () => _handleTap(1),
+                        showDot: isActive,
+                        dotColor: isPaused
+                            ? AppTheme.warning(context)
+                            : AppTheme.primary(context),
+                      );
+                    },
+                  ),
+                  _LiquidTabItem(
+                    icon: Icons.video_library_outlined,
+                    activeIcon: Icons.video_library_rounded,
+                    label: 'Library',
+                    isSelected: currentIndex == 2,
+                    onTap: () => _handleTap(2),
+                  ),
+                  _LiquidTabItem(
+                    icon: Icons.settings_outlined,
+                    activeIcon: Icons.settings_rounded,
+                    label: 'Settings',
+                    isSelected: currentIndex == 3,
+                    onTap: () => _handleTap(3),
+                  ),
+                ],
+              ),
             ),
-            BlocBuilder<DownloaderBloc, DownloaderState>(
-              bloc: downloaderBloc,
-              builder: (context, state) {
-                final isActive = state is DownloaderFetchingState ||
-                    state is DownloaderProgressState ||
-                    state is DownloaderPausedState;
-                final isPaused = state is DownloaderPausedState;
-                return _DockTab(
-                  icon: Icons.download_outlined,
-                  activeIcon: Icons.download_rounded,
-                  label: 'Downloads',
-                  isSelected: currentIndex == 1,
-                  onTap: () => _handleTap(1),
-                  showDot: isActive,
-                  dotColor: isPaused
-                      ? AppTheme.warning(context)
-                      : AppTheme.primary(context),
-                );
-              },
-            ),
-            _DockTab(
-              icon: Icons.video_library_outlined,
-              activeIcon: Icons.video_library_rounded,
-              label: 'Library',
-              isSelected: currentIndex == 2,
-              onTap: () => _handleTap(2),
-            ),
-            _DockTab(
-              icon: Icons.tune_rounded,
-              activeIcon: Icons.tune_rounded,
-              label: 'Settings',
-              isSelected: currentIndex == 3,
-              onTap: () => _handleTap(3),
-            ),
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _DockTab extends StatelessWidget {
+class _LiquidTabItem extends StatelessWidget {
   final IconData icon;
   final IconData activeIcon;
   final String label;
@@ -106,7 +137,7 @@ class _DockTab extends StatelessWidget {
   final bool showDot;
   final Color? dotColor;
 
-  const _DockTab({
+  const _LiquidTabItem({
     required this.icon,
     required this.activeIcon,
     required this.label,
@@ -118,21 +149,43 @@ class _DockTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final activeBg = AppTheme.primary(context);
-    final activeFg = AppTheme.onPrimary(context);
-    final inactiveFg = AppTheme.dimText(context);
+    final dark = AppTheme.isDark(context);
+    final activeColor = AppTheme.primary(context);
+    final inactiveColor = AppTheme.dimText(context);
 
     return Expanded(
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 140),
-          curve: Curves.easeOut,
+          duration: const Duration(milliseconds: 220),
+          curve: const Cubic(0.2, 0.8, 0.2, 1),
           padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
           decoration: BoxDecoration(
-            color: isSelected ? activeBg : Colors.transparent,
             borderRadius: BorderRadius.circular(999),
+            gradient: isSelected
+                ? LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: dark
+                        ? [
+                            Colors.white.withAlpha(42),
+                            AppTheme.roseCrimson.withAlpha(32),
+                          ]
+                        : [
+                            Colors.white,
+                            const Color(0xFFFFEDF0),
+                          ],
+                  )
+                : null,
+            border: isSelected
+                ? Border.all(
+                    color: dark
+                        ? Colors.white.withAlpha(56)
+                        : AppTheme.roseCrimson.withAlpha(55),
+                    width: 0.9,
+                  )
+                : null,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -140,21 +193,31 @@ class _DockTab extends StatelessWidget {
               Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  Icon(
-                    isSelected ? activeIcon : icon,
-                    size: 20,
-                    color: isSelected ? activeFg : inactiveFg,
+                  AnimatedScale(
+                    scale: isSelected ? 1.08 : 1.0,
+                    duration: const Duration(milliseconds: 180),
+                    child: Icon(
+                      isSelected ? activeIcon : icon,
+                      size: 22,
+                      color: isSelected ? activeColor : inactiveColor,
+                    ),
                   ),
                   if (showDot && !isSelected)
                     Positioned(
                       right: -4,
                       top: -2,
                       child: Container(
-                        width: 7,
-                        height: 7,
+                        width: 8,
+                        height: 8,
                         decoration: BoxDecoration(
-                          color: dotColor ?? AppTheme.primary(context),
+                          color: dotColor ?? activeColor,
                           shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: (dotColor ?? activeColor).withAlpha(150),
+                              blurRadius: 6,
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -168,9 +231,9 @@ class _DockTab extends StatelessWidget {
                 style: AppTheme.titleStyle(
                   context,
                   size: 10.5,
-                  weight: FontWeight.w600,
-                  color: isSelected ? activeFg : inactiveFg,
-                  letterSpacing: 0.1,
+                  weight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                  color: isSelected ? activeColor : inactiveColor,
+                  letterSpacing: 0,
                 ),
               ),
             ],

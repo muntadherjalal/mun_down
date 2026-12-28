@@ -1,7 +1,7 @@
 name: mun_down
 description: "A scalable Video & Audio Downloader app."
 publish_to: 'none'
-version: 2.0.0+2
+version: 2.1.0+3
 
 environment:
   sdk: ^3.11.1
@@ -72,7 +72,7 @@ flutter_launcher_icons:
   ios: true
   remove_alpha_ios: true
   image_path: "assets/icon/app_icon.png"
-  adaptive_icon_background: "#0B0B0E"
+  adaptive_icon_background: "#E2E5EC"
   adaptive_icon_foreground: "assets/icon/app_icon.png"
 
 flutter:
