@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -170,13 +171,16 @@ class _SettingsPageState extends State<SettingsPage> {
               const CyberPageHeader(title: 'Settings'),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 6, 20, 118),
+                  physics: const BouncingScrollPhysics(
+                    parent: AlwaysScrollableScrollPhysics(),
+                  ),
+                  padding: const EdgeInsets.fromLTRB(20, 6, 20, 122),
                   children: [
                     // Glossy MunDown Hero Card with Logo #3
                     GlassCard(
                       borderRadius: 24,
                       accentColor: AppTheme.roseCrimson,
-                      borderAlpha: 0.24,
+                      premium: true,
                       padding: const EdgeInsets.all(16),
                       child: Row(
                         children: [
@@ -196,7 +200,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  'v2.1 • Local Media Vault',
+                                  'v2.2 • Liquid Glass Engine',
                                   style: AppTheme.bodyStyle(
                                     context,
                                     size: 13,
@@ -222,7 +226,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     SettingsGroupCard(
                       children: [
                         SettingsSwitchRow(
-                          icon: Icons.picture_in_picture_alt_rounded,
+                          icon: CupertinoIcons.rectangle_on_rectangle,
                           iconAccent: AppTheme.badgeCrimson,
                           title: 'Picture-in-Picture',
                           subtitle: 'Continue playback in background',
@@ -230,7 +234,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           onChanged: _togglePip,
                         ),
                         SettingsSwitchRow(
-                          icon: Icons.wifi_rounded,
+                          icon: CupertinoIcons.wifi,
                           iconAccent: AppTheme.badgeBlue,
                           title: 'Wi-Fi Only',
                           subtitle: 'Pause downloads on cellular data',
@@ -242,7 +246,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           },
                         ),
                         SettingsSwitchRow(
-                          icon: Icons.content_paste_rounded,
+                          icon: CupertinoIcons.doc_on_clipboard_fill,
                           iconAccent: AppTheme.badgeGreen,
                           title: 'Auto-Paste Link',
                           subtitle: 'Detect links from clipboard',
@@ -254,7 +258,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           },
                         ),
                         SettingsSwitchRow(
-                          icon: Icons.view_agenda_rounded,
+                          icon: CupertinoIcons.list_bullet,
                           iconAccent: AppTheme.badgeIndigo,
                           title: 'Compact Library',
                           subtitle: 'Show denser rows in list mode',
@@ -273,7 +277,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     SettingsGroupCard(
                       children: [
                         SettingsTileRow(
-                          icon: Icons.cleaning_services_rounded,
+                          icon: CupertinoIcons.trash_fill,
                           iconAccent: AppTheme.badgeOrange,
                           title: 'Clear Cache',
                           subtitle: 'Temporary files & cookies',

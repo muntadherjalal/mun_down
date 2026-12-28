@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -9,6 +10,9 @@ import 'injection_container.dart' as di;
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Pre-warm all 6 Impeller Metal Liquid Glass shaders on iOS for zero lag
+  await LiquidGlassWidgets.initialize();
 
   // Initialize media_kit (libmpv-based player)
   MediaKit.ensureInitialized();
@@ -33,7 +37,13 @@ void main() async {
     initialMode = ThemeMode.system;
   }
 
-  runApp(MunDownApp(initialThemeMode: initialMode));
+  runApp(
+    LiquidGlassWidgets.wrap(
+      adaptiveQuality: true,
+      brightnessResolver: Theme.maybeBrightnessOf,
+      child: MunDownApp(initialThemeMode: initialMode),
+    ),
+  );
 }
 
 String _themeModeToString(ThemeMode mode) => switch (mode) {

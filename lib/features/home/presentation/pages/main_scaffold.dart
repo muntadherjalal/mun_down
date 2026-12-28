@@ -9,8 +9,8 @@ import '../../../files/presentation/pages/files_page.dart';
 import '../../../settings/presentation/pages/settings_page.dart';
 import '../widgets/widgets.dart';
 
-/// Root scaffold with floating iOS 26 Liquid Glass tab bar (`extendBody: true`
-/// so media cards glide seamlessly beneath the refractive glass capsule).
+/// Root scaffold hosting the real GPU-shader iOS 26 `GlassTabBar.bottom`
+/// floating cleanly over full-bleed Apple Music screens (`extendBody: true`).
 class MainScaffold extends StatefulWidget {
   const MainScaffold({super.key});
   @override
@@ -61,6 +61,7 @@ class _MainScaffoldState extends State<MainScaffold> {
         currentIndex: _currentIndex,
         onTabTapped: _onTabTapped,
         downloaderBloc: _downloaderBloc,
+        overPlatformView: _currentIndex == 0,
       ),
     );
   }

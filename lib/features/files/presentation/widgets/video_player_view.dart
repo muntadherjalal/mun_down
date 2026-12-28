@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:ui';
 
 import 'package:audio_session/audio_session.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
@@ -114,9 +115,9 @@ class _VideoPlayerViewState extends State<VideoPlayerView> {
                   border: Border.all(color: Colors.white.withAlpha(46)),
                 ),
                 child: const Icon(
-                  Icons.keyboard_arrow_down_rounded,
+                  CupertinoIcons.chevron_down,
                   color: Colors.white,
-                  size: 24,
+                  size: 20,
                 ),
               ),
             ),
@@ -254,35 +255,44 @@ class _VideoPlayerViewState extends State<VideoPlayerView> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Container(
-                width: 240,
-                height: 240,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(28),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppTheme.roseCrimson.withAlpha(110),
-                      blurRadius: 42,
-                      offset: const Offset(0, 18),
+              Hero(
+                tag: 'media_art_${widget.file.path}',
+                child: Container(
+                  width: 240,
+                  height: 240,
+                  decoration: ShapeDecoration(
+                    shape: ContinuousRectangleBorder(
+                      borderRadius: BorderRadius.circular(56),
                     ),
-                  ],
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(28),
-                  child: thumbUrl != null && thumbUrl.isNotEmpty
-                      ? Image.network(
-                          thumbUrl,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => const Center(
-                            child: MunDownLogoMark(size: 110),
+                    shadows: [
+                      BoxShadow(
+                        color: AppTheme.roseCrimson.withAlpha(110),
+                        blurRadius: 42,
+                        offset: const Offset(0, 18),
+                      ),
+                    ],
+                  ),
+                  child: ClipPath(
+                    clipper: ShapeBorderClipper(
+                      shape: ContinuousRectangleBorder(
+                        borderRadius: BorderRadius.circular(56),
+                      ),
+                    ),
+                    child: thumbUrl != null && thumbUrl.isNotEmpty
+                        ? Image.network(
+                            thumbUrl,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => const Center(
+                              child: MunDownLogoMark(size: 110),
+                            ),
+                          )
+                        : Container(
+                            color: AppTheme.darkSurfaceLow,
+                            child: const Center(
+                              child: MunDownLogoMark(size: 110),
+                            ),
                           ),
-                        )
-                      : Container(
-                          color: AppTheme.darkSurfaceLow,
-                          child: const Center(
-                            child: MunDownLogoMark(size: 110),
-                          ),
-                        ),
+                  ),
                 ),
               ),
               const SizedBox(height: 28),

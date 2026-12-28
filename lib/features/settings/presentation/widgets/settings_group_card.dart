@@ -1,5 +1,7 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as lg;
 
 import '../../../../core/themes/app_theme.dart';
 import '../../../../core/widgets/glass_card.dart';
@@ -26,7 +28,8 @@ class SettingsSectionLabel extends StatelessWidget {
   }
 }
 
-/// iOS 26 grouped frosted Liquid Glass settings tray with subtle inset dividers.
+/// Apple iOS 26 inset-grouped section hosting real GPU `GlassSwitch` toggles
+/// (`solid: true` so inner Liquid Glass switches keep full unclipped jump physics).
 class SettingsGroupCard extends StatelessWidget {
   final List<Widget> children;
 
@@ -51,6 +54,7 @@ class SettingsGroupCard extends StatelessWidget {
 
     return GlassCard(
       borderRadius: 24,
+      solid: true,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: separated,
@@ -59,7 +63,7 @@ class SettingsGroupCard extends StatelessWidget {
   }
 }
 
-/// Apple iOS-style preference row with vivid rounded icon square.
+/// Apple iOS-style preference row with vivid squircle icon square.
 class SettingsTileRow extends StatelessWidget {
   final IconData? icon;
   final String title;
@@ -124,9 +128,9 @@ class SettingsTileRow extends StatelessWidget {
               const SizedBox(width: 10),
               trailing ??
                   Icon(
-                    Icons.chevron_right_rounded,
+                    CupertinoIcons.chevron_right,
                     color: AppTheme.dimText(context),
-                    size: 20,
+                    size: 16,
                   ),
             ],
           ),
@@ -136,7 +140,8 @@ class SettingsTileRow extends StatelessWidget {
   }
 }
 
-/// Apple iOS-style toggle row with vivid rounded icon square & Rose-Crimson switch.
+/// Apple iOS 26 preference toggle row using genuine `liquid_glass_widgets`
+/// `GlassSwitch` with Apple's signature spring jump physics.
 class SettingsSwitchRow extends StatelessWidget {
   final IconData? icon;
   final String title;
@@ -202,12 +207,15 @@ class SettingsSwitchRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 10),
-              _IosLiquidSwitch(
+              lg.GlassSwitch(
                 value: value,
                 onChanged: (next) {
                   HapticFeedback.selectionClick();
                   onChanged(next);
                 },
+                activeColor: AppTheme.primary(context),
+                useOwnLayer: true,
+                quality: lg.GlassQuality.premium,
               ),
             ],
           ),
@@ -228,10 +236,12 @@ class _AppleIconSquare extends StatelessWidget {
     return Container(
       width: 34,
       height: 34,
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(10),
-        boxShadow: [
+        shape: ContinuousRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+        ),
+        shadows: [
           BoxShadow(
             color: color.withAlpha(85),
             blurRadius: 10,
@@ -239,59 +249,7 @@ class _AppleIconSquare extends StatelessWidget {
           ),
         ],
       ),
-      child: Icon(icon, color: Colors.white, size: 19),
-    );
-  }
-}
-
-class _IosLiquidSwitch extends StatelessWidget {
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  const _IosLiquidSwitch({required this.value, required this.onChanged});
-
-  @override
-  Widget build(BuildContext context) {
-    final dark = AppTheme.isDark(context);
-    final primary = AppTheme.primary(context);
-
-    return GestureDetector(
-      onTap: () => onChanged(!value),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 190),
-        curve: const Cubic(0.2, 0.8, 0.2, 1),
-        width: 52,
-        height: 30,
-        padding: const EdgeInsets.all(2.5),
-        decoration: BoxDecoration(
-          color: value
-              ? primary
-              : (dark
-                  ? Colors.white.withAlpha(32)
-                  : Colors.black.withAlpha(24)),
-          borderRadius: BorderRadius.circular(999),
-        ),
-        child: AnimatedAlign(
-          duration: const Duration(milliseconds: 190),
-          curve: const Cubic(0.2, 0.8, 0.2, 1),
-          alignment: value ? Alignment.centerRight : Alignment.centerLeft,
-          child: Container(
-            width: 25,
-            height: 25,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.white,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withAlpha(45),
-                  blurRadius: 6,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+      child: Icon(icon, color: Colors.white, size: 18),
     );
   }
 }

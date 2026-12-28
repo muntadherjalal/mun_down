@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:open_filex/open_filex.dart';
@@ -137,7 +138,9 @@ class FilesPageState extends State<FilesPage>
         content: Row(
           children: [
             Icon(
-              isNowLocked ? Icons.lock_rounded : Icons.lock_open_rounded,
+              isNowLocked
+                  ? CupertinoIcons.lock_fill
+                  : CupertinoIcons.lock_open_fill,
               color: AppTheme.primary(context),
               size: 18,
             ),
@@ -280,9 +283,9 @@ class FilesPageState extends State<FilesPage>
                         trailing: IconButton(
                           onPressed: _loadFiles,
                           icon: Icon(
-                            Icons.refresh_rounded,
+                            CupertinoIcons.refresh,
                             color: AppTheme.dimText(context),
-                            size: 22,
+                            size: 20,
                           ),
                           tooltip: 'Refresh',
                         ),
@@ -334,6 +337,9 @@ class FilesPageState extends State<FilesPage>
       onRefresh: _loadFiles,
       child: _viewMode == ViewMode.grid
           ? GridView.builder(
+              physics: const BouncingScrollPhysics(
+                parent: AlwaysScrollableScrollPhysics(),
+              ),
               padding: const EdgeInsets.fromLTRB(20, 2, 20, 118),
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
@@ -356,6 +362,9 @@ class FilesPageState extends State<FilesPage>
               },
             )
           : ListView.separated(
+              physics: const BouncingScrollPhysics(
+                parent: AlwaysScrollableScrollPhysics(),
+              ),
               padding: const EdgeInsets.fromLTRB(20, 2, 20, 118),
               itemCount: displayedFiles.length,
               separatorBuilder: (_, _) => const SizedBox(height: 12),

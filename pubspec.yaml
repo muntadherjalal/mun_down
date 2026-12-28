@@ -1,7 +1,7 @@
 name: mun_down
 description: "A scalable Video & Audio Downloader app."
 publish_to: 'none'
-version: 2.1.0+3
+version: 2.2.0+4
 
 environment:
   sdk: ^3.11.1
@@ -9,6 +9,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  cupertino_icons: ^1.0.8
+  liquid_glass_widgets: ^1.34.0
+  flutter_animate: ^4.5.2
 
   # State Management
   flutter_bloc: ^9.1.1

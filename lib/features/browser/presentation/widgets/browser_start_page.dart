@@ -1,14 +1,15 @@
-import 'dart:ui';
-
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as lg;
 
 import '../../../../core/themes/app_theme.dart';
 import '../../../../core/widgets/widgets.dart';
 
-/// Apple Music × iOS 26 Liquid Glass Browser Start screen matching our approved
-/// visual showcase: frosted search pill with Paste chip + 2x2 brand-backlit
-/// Liquid Glass squircle tiles.
+/// Apple Music × iOS 26 Liquid Glass Browser Start screen powered by genuine
+/// Impeller GPU fragment shaders (`AdaptiveGlass` + `GlassButton.custom`) and
+/// silky iOS spring scroll physics.
 class BrowserStartPage extends StatefulWidget {
   final TextEditingController urlBarController;
   final ValueChanged<String> onNavigate;
@@ -61,121 +62,110 @@ class _BrowserStartPageState extends State<BrowserStartPage> {
 
     return AmbientBackground(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 118),
+        physics: const BouncingScrollPhysics(
+          parent: AlwaysScrollableScrollPhysics(),
+        ),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 122),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Frosted Liquid Glass Search Pill
-            ClipRRect(
-              borderRadius: BorderRadius.circular(999),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 180),
-                  padding: const EdgeInsets.fromLTRB(16, 6, 6, 6),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(999),
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: dark
-                          ? [
-                              Colors.white.withAlpha(28),
-                              Colors.white.withAlpha(14),
-                            ]
-                          : [
-                              Colors.white.withAlpha(240),
-                              Colors.white.withAlpha(210),
-                            ],
-                    ),
-                    border: Border.all(
-                      color: _focused
-                          ? primary.withAlpha(190)
+            // Genuine GPU Liquid Glass Search Pill + Tactile Paste Chip
+            Row(
+              children: [
+                Expanded(
+                  child: lg.AdaptiveGlass(
+                    shape: const lg.LiquidRoundedSuperellipse(borderRadius: 999),
+                    quality: lg.GlassQuality.premium,
+                    useOwnLayer: true,
+                    settings: lg.LiquidGlassSettings(
+                      thickness: 22,
+                      blur: 14,
+                      glassColor: _focused
+                          ? primary.withAlpha(dark ? 32 : 20)
                           : (dark
-                              ? Colors.white.withAlpha(42)
-                              : Colors.white.withAlpha(240)),
-                      width: _focused ? 1.4 : 1.0,
+                              ? Colors.white.withAlpha(20)
+                              : Colors.white.withAlpha(185)),
                     ),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.search_rounded,
-                        size: 20,
-                        color: AppTheme.dimText(context),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: TextField(
-                          focusNode: _focusNode,
-                          controller: widget.urlBarController,
-                          style: AppTheme.bodyStyle(context, size: 15),
-                          decoration: InputDecoration(
-                            filled: false,
-                            isDense: true,
-                            hintText: 'Search or paste link',
-                            hintStyle: AppTheme.bodyStyle(
-                              context,
-                              size: 14.5,
-                              color: AppTheme.dimText(context),
-                            ),
-                            border: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                            contentPadding:
-                                const EdgeInsets.symmetric(vertical: 9),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 12, 4),
+                      child: Row(
+                        children: [
+                          Icon(
+                            CupertinoIcons.search,
+                            size: 19,
+                            color: _focused
+                                ? primary
+                                : AppTheme.dimText(context),
                           ),
-                          textInputAction: TextInputAction.go,
-                          onSubmitted: widget.onNavigate,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Material(
-                        color: dark
-                            ? Colors.white.withAlpha(32)
-                            : AppTheme.primary(context),
-                        borderRadius: BorderRadius.circular(999),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(999),
-                          onTap: _pasteFromClipboard,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 15,
-                              vertical: 8,
-                            ),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(999),
-                              border: Border.all(
-                                color: dark
-                                    ? Colors.white.withAlpha(50)
-                                    : Colors.transparent,
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: TextField(
+                              focusNode: _focusNode,
+                              controller: widget.urlBarController,
+                              style: AppTheme.bodyStyle(context, size: 15),
+                              decoration: InputDecoration(
+                                filled: false,
+                                isDense: true,
+                                hintText: 'Search or paste link',
+                                hintStyle: AppTheme.bodyStyle(
+                                  context,
+                                  size: 14.5,
+                                  color: AppTheme.dimText(context),
+                                ),
+                                border: InputBorder.none,
+                                enabledBorder: InputBorder.none,
+                                focusedBorder: InputBorder.none,
+                                contentPadding:
+                                    const EdgeInsets.symmetric(vertical: 11),
                               ),
-                            ),
-                            child: Text(
-                              'Paste',
-                              style: AppTheme.titleStyle(
-                                context,
-                                size: 13,
-                                weight: FontWeight.w600,
-                                color: Colors.white,
-                              ),
+                              textInputAction: TextInputAction.go,
+                              onSubmitted: widget.onNavigate,
                             ),
                           ),
-                        ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
-              ),
-            ),
+                const SizedBox(width: 10),
+                lg.GlassButton.custom(
+                  onTap: _pasteFromClipboard,
+                  useOwnLayer: true,
+                  quality: lg.GlassQuality.premium,
+                  height: 48,
+                  width: 82,
+                  shape: const lg.LiquidRoundedSuperellipse(borderRadius: 999),
+                  glowColor: primary.withAlpha(110),
+                  settings: lg.LiquidGlassSettings(
+                    thickness: 22,
+                    blur: 12,
+                    glassColor: primary.withAlpha(dark ? 75 : 210),
+                  ),
+                  child: Center(
+                    child: Text(
+                      'Paste',
+                      style: AppTheme.titleStyle(
+                        context,
+                        size: 14,
+                        weight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            )
+                .animate()
+                .fadeIn(duration: 280.ms)
+                .slideY(begin: 0.06, end: 0, curve: Curves.easeOutCubic),
             const SizedBox(height: 24),
 
-            // 2x2 Brand-Backlit Liquid Glass Squircle Grid
+            // 2x2 Brand-Backlit GPU Liquid Glass Squircle Grid
             Row(
               children: [
                 Expanded(
                   child: _LiquidPlatformTile(
-                    icon: Icons.play_arrow_rounded,
+                    icon: CupertinoIcons.play_fill,
                     label: 'YouTube',
                     brandColor: AppTheme.kBrandYouTube,
                     badgeColors: const [Color(0xFFFF1E3C), Color(0xFFD90429)],
@@ -185,7 +175,7 @@ class _BrowserStartPageState extends State<BrowserStartPage> {
                 const SizedBox(width: 14),
                 Expanded(
                   child: _LiquidPlatformTile(
-                    icon: Icons.music_note_rounded,
+                    icon: CupertinoIcons.music_note_2,
                     label: 'TikTok',
                     brandColor: AppTheme.kBrandTikTok,
                     badgeColors: const [Color(0xFF1A1E26), Color(0xFF0E2C30)],
@@ -194,13 +184,16 @@ class _BrowserStartPageState extends State<BrowserStartPage> {
                   ),
                 ),
               ],
-            ),
+            )
+                .animate(delay: 70.ms)
+                .fadeIn(duration: 320.ms)
+                .slideY(begin: 0.08, end: 0, curve: Curves.easeOutCubic),
             const SizedBox(height: 14),
             Row(
               children: [
                 Expanded(
                   child: _LiquidPlatformTile(
-                    icon: Icons.photo_camera_rounded,
+                    icon: CupertinoIcons.camera_fill,
                     label: 'Instagram',
                     brandColor: AppTheme.kBrandInstagram,
                     badgeColors: const [
@@ -215,7 +208,7 @@ class _BrowserStartPageState extends State<BrowserStartPage> {
                 const SizedBox(width: 14),
                 Expanded(
                   child: _LiquidPlatformTile(
-                    icon: Icons.cloud_rounded,
+                    icon: CupertinoIcons.cloud_fill,
                     label: 'SoundCloud',
                     brandColor: AppTheme.kBrandSoundCloud,
                     badgeColors: const [Color(0xFFFF7A00), Color(0xFFFF3D00)],
@@ -224,7 +217,10 @@ class _BrowserStartPageState extends State<BrowserStartPage> {
                   ),
                 ),
               ],
-            ),
+            )
+                .animate(delay: 140.ms)
+                .fadeIn(duration: 320.ms)
+                .slideY(begin: 0.08, end: 0, curve: Curves.easeOutCubic),
           ],
         ),
       ),
@@ -258,7 +254,7 @@ class _LiquidPlatformTile extends StatelessWidget {
       child: GlassCard(
         borderRadius: 26,
         accentColor: brandColor,
-        borderAlpha: dark ? 0.34 : 0.25,
+        premium: true,
         onTap: () {
           HapticFeedback.selectionClick();
           onTap();
@@ -266,20 +262,19 @@ class _LiquidPlatformTile extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            // Soft bottom-center ambient brand glow behind the glass tile
             Positioned(
               bottom: -36,
               left: 0,
               right: 0,
               child: Center(
                 child: Container(
-                  width: 110,
-                  height: 85,
+                  width: 118,
+                  height: 92,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: RadialGradient(
                       colors: [
-                        brandColor.withAlpha(dark ? 95 : 46),
+                        brandColor.withAlpha(dark ? 110 : 52),
                         brandColor.withAlpha(0),
                       ],
                     ),
@@ -293,31 +288,33 @@ class _LiquidPlatformTile extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Container(
-                    width: 56,
-                    height: 56,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
+                    width: 58,
+                    height: 58,
+                    decoration: ShapeDecoration(
+                      shape: ContinuousRectangleBorder(
+                        borderRadius: BorderRadius.circular(28),
+                        side: BorderSide(
+                          color: Colors.white.withAlpha(80),
+                          width: 1,
+                        ),
+                      ),
                       gradient: LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                         colors: badgeColors,
                       ),
-                      border: Border.all(
-                        color: Colors.white.withAlpha(65),
-                        width: 1,
-                      ),
-                      boxShadow: [
+                      shadows: [
                         BoxShadow(
-                          color: brandColor.withAlpha(dark ? 110 : 70),
-                          blurRadius: 18,
-                          offset: const Offset(0, 6),
+                          color: brandColor.withAlpha(dark ? 120 : 75),
+                          blurRadius: 20,
+                          offset: const Offset(0, 8),
                         ),
                       ],
                     ),
                     child: Icon(
                       icon,
                       color: iconColor ?? Colors.white,
-                      size: 30,
+                      size: 28,
                     ),
                   ),
                   const SizedBox(height: 14),
