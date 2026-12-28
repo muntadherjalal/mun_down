@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -7,8 +5,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/themes/app_theme.dart';
 import '../../../downloader/presentation/bloc/downloader_bloc.dart';
 
-/// Frosted Cyber Glass 4-tab navigation dock with glowing active capsule
-/// and live download progress badge.
+/// Unified floating full-pill 4-tab navigation dock matching MunDown Studio
+/// `DESIGN.md` — solid Electric Vermilion active capsule on a 1px hairline
+/// obsidian/paper dock with deep floating elevation.
 class CyberBottomNav extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTabTapped;
@@ -30,193 +29,132 @@ class CyberBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = AppTheme.isDark(context);
     final bottomInset = MediaQuery.of(context).padding.bottom;
 
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-        child: Container(
-          padding: EdgeInsets.fromLTRB(10, 6, 10, bottomInset > 0 ? bottomInset + 2 : 8),
-          decoration: BoxDecoration(
-            color: isDark
-                ? AppTheme.surface(context).withAlpha(224)
-                : AppTheme.surface(context).withAlpha(238),
-            border: Border(
-              top: BorderSide(
-                color: isDark
-                    ? AppTheme.neonCyan.withAlpha(32)
-                    : AppTheme.glassBorder(context),
-                width: 1,
-              ),
+    return Container(
+      color: AppTheme.background(context),
+      padding: EdgeInsets.fromLTRB(
+        18,
+        8,
+        18,
+        bottomInset > 0 ? bottomInset + 6 : 14,
+      ),
+      child: Container(
+        padding: const EdgeInsets.all(5),
+        decoration: BoxDecoration(
+          color: AppTheme.surfaceLow(context),
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: AppTheme.hairline(context), width: 1),
+          boxShadow: AppTheme.dockShadow(context),
+        ),
+        child: Row(
+          children: [
+            _DockTab(
+              icon: Icons.explore_outlined,
+              activeIcon: Icons.explore_rounded,
+              label: 'Browser',
+              isSelected: currentIndex == 0,
+              onTap: () => _handleTap(0),
             ),
-            boxShadow: [
-              BoxShadow(
-                color: isDark
-                    ? Colors.black.withAlpha(110)
-                    : const Color(0xFF1A1F3C).withAlpha(16),
-                blurRadius: 20,
-                offset: const Offset(0, -6),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              _NavDockItem(
-                icon: Icons.language_rounded,
-                activeIcon: Icons.language_rounded,
-                label: 'Browser',
-                isSelected: currentIndex == 0,
-                onTap: () => _handleTap(0),
-              ),
-              BlocBuilder<DownloaderBloc, DownloaderState>(
-                bloc: downloaderBloc,
-                builder: (context, state) {
-                  final isActive = state is DownloaderFetchingState ||
-                      state is DownloaderProgressState ||
-                      state is DownloaderPausedState;
-                  final progress = state is DownloaderProgressState
-                      ? state.entity.progress
-                      : null;
-                  final isPaused = state is DownloaderPausedState;
-                  return _NavDockItem(
-                    icon: Icons.download_outlined,
-                    activeIcon: Icons.download_rounded,
-                    label: 'Downloads',
-                    isSelected: currentIndex == 1,
-                    onTap: () => _handleTap(1),
-                    showBadge: isActive,
-                    badgeColor: isPaused
-                        ? AppTheme.kWarningAmber
-                        : AppTheme.neonCyan,
-                    progressValue: progress,
-                  );
-                },
-              ),
-              _NavDockItem(
-                icon: Icons.video_library_outlined,
-                activeIcon: Icons.video_library_rounded,
-                label: 'Library',
-                isSelected: currentIndex == 2,
-                onTap: () => _handleTap(2),
-              ),
-              _NavDockItem(
-                icon: Icons.tune_rounded,
-                activeIcon: Icons.tune_rounded,
-                label: 'Settings',
-                isSelected: currentIndex == 3,
-                onTap: () => _handleTap(3),
-              ),
-            ],
-          ),
+            BlocBuilder<DownloaderBloc, DownloaderState>(
+              bloc: downloaderBloc,
+              builder: (context, state) {
+                final isActive = state is DownloaderFetchingState ||
+                    state is DownloaderProgressState ||
+                    state is DownloaderPausedState;
+                final isPaused = state is DownloaderPausedState;
+                return _DockTab(
+                  icon: Icons.download_outlined,
+                  activeIcon: Icons.download_rounded,
+                  label: 'Downloads',
+                  isSelected: currentIndex == 1,
+                  onTap: () => _handleTap(1),
+                  showDot: isActive,
+                  dotColor: isPaused
+                      ? AppTheme.warning(context)
+                      : AppTheme.primary(context),
+                );
+              },
+            ),
+            _DockTab(
+              icon: Icons.video_library_outlined,
+              activeIcon: Icons.video_library_rounded,
+              label: 'Library',
+              isSelected: currentIndex == 2,
+              onTap: () => _handleTap(2),
+            ),
+            _DockTab(
+              icon: Icons.tune_rounded,
+              activeIcon: Icons.tune_rounded,
+              label: 'Settings',
+              isSelected: currentIndex == 3,
+              onTap: () => _handleTap(3),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-class _NavDockItem extends StatelessWidget {
+class _DockTab extends StatelessWidget {
   final IconData icon;
   final IconData activeIcon;
   final String label;
   final bool isSelected;
   final VoidCallback onTap;
-  final bool showBadge;
-  final Color badgeColor;
-  final double? progressValue;
+  final bool showDot;
+  final Color? dotColor;
 
-  const _NavDockItem({
+  const _DockTab({
     required this.icon,
     required this.activeIcon,
     required this.label,
     required this.isSelected,
     required this.onTap,
-    this.showBadge = false,
-    this.badgeColor = AppTheme.neonCyan,
-    this.progressValue,
+    this.showDot = false,
+    this.dotColor,
   });
 
   @override
   Widget build(BuildContext context) {
-    final activeAccent = AppTheme.accentCyan(context);
-    final inactiveColor = AppTheme.dimText(context);
-    final isDark = AppTheme.isDark(context);
+    final activeBg = AppTheme.primary(context);
+    final activeFg = AppTheme.onPrimary(context);
+    final inactiveFg = AppTheme.dimText(context);
 
     return Expanded(
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 240),
-          curve: Curves.easeOutCubic,
-          margin: const EdgeInsets.symmetric(horizontal: 3),
-          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+          duration: const Duration(milliseconds: 140),
+          curve: Curves.easeOut,
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            gradient: isSelected
-                ? LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      AppTheme.neonPurple.withAlpha(isDark ? 55 : 26),
-                      AppTheme.neonCyan.withAlpha(isDark ? 42 : 22),
-                    ],
-                  )
-                : null,
-            border: Border.all(
-              color: isSelected
-                  ? activeAccent.withAlpha(isDark ? 95 : 80)
-                  : Colors.transparent,
-              width: 1,
-            ),
+            color: isSelected ? activeBg : Colors.transparent,
+            borderRadius: BorderRadius.circular(999),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Stack(
                 clipBehavior: Clip.none,
-                alignment: Alignment.center,
                 children: [
-                  if (progressValue != null)
-                    SizedBox(
-                      width: 26,
-                      height: 26,
-                      child: CircularProgressIndicator(
-                        value: progressValue,
-                        strokeWidth: 2,
-                        backgroundColor: activeAccent.withAlpha(35),
-                        valueColor: AlwaysStoppedAnimation<Color>(activeAccent),
-                      ),
-                    ),
-                  AnimatedScale(
-                    scale: isSelected ? 1.08 : 1.0,
-                    duration: const Duration(milliseconds: 200),
-                    child: Icon(
-                      isSelected ? activeIcon : icon,
-                      size: 20,
-                      color: isSelected ? activeAccent : inactiveColor,
-                    ),
+                  Icon(
+                    isSelected ? activeIcon : icon,
+                    size: 20,
+                    color: isSelected ? activeFg : inactiveFg,
                   ),
-                  if (showBadge && progressValue == null)
+                  if (showDot && !isSelected)
                     Positioned(
-                      right: -5,
-                      top: -3,
+                      right: -4,
+                      top: -2,
                       child: Container(
-                        width: 9,
-                        height: 9,
+                        width: 7,
+                        height: 7,
                         decoration: BoxDecoration(
-                          color: badgeColor,
+                          color: dotColor ?? AppTheme.primary(context),
                           shape: BoxShape.circle,
-                          border: Border.all(
-                            color: AppTheme.surface(context),
-                            width: 1.5,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: badgeColor.withAlpha(140),
-                              blurRadius: 6,
-                            ),
-                          ],
                         ),
                       ),
                     ),
@@ -227,10 +165,11 @@ class _NavDockItem extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: isSelected ? activeAccent : inactiveColor,
-                  fontSize: 10.5,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                style: AppTheme.titleStyle(
+                  context,
+                  size: 10.5,
+                  weight: FontWeight.w600,
+                  color: isSelected ? activeFg : inactiveFg,
                   letterSpacing: 0.1,
                 ),
               ),

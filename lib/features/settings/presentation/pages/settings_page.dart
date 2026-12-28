@@ -17,7 +17,7 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
-  String _cacheSize = 'Calculating...';
+  String _cacheSize = '—';
 
   bool _autoPasteUrl = true;
   bool _wifiOnly = false;
@@ -75,7 +75,7 @@ class _SettingsPageState extends State<SettingsPage> {
         });
       }
     } catch (_) {
-      if (mounted) setState(() => _cacheSize = 'Unknown');
+      if (mounted) setState(() => _cacheSize = '0 MB');
     }
   }
 
@@ -99,22 +99,15 @@ class _SettingsPageState extends State<SettingsPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Row(
-              children: [
-                Icon(
-                  Icons.check_circle_rounded,
-                  color: AppTheme.accentCyan(context),
-                  size: 18,
-                ),
-                const SizedBox(width: 10),
-                Text(
-                  'Cache cleared successfully',
-                  style: TextStyle(
-                    color: AppTheme.onSurface(context),
-                    fontSize: 13,
-                  ),
-                ),
-              ],
+            content: Text(
+              'Cache cleared',
+              style: AppTheme.bodyStyle(
+                context,
+                size: 13,
+                color: AppTheme.isDark(context)
+                    ? AppTheme.darkOnSurface
+                    : Colors.white,
+              ),
             ),
           ),
         );
@@ -126,37 +119,16 @@ class _SettingsPageState extends State<SettingsPage> {
     showDialog(
       context: context,
       builder: (dialogCtx) => AlertDialog(
-        title: Row(
-          children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppTheme.neonCyan.withAlpha(28),
-              ),
-              child: Icon(
-                Icons.cleaning_services_rounded,
-                color: AppTheme.accentCyan(dialogCtx),
-                size: 19,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Text(
-              'Clear Cache',
-              style: TextStyle(
-                color: AppTheme.onSurface(dialogCtx),
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
+        title: Text(
+          'Clear Cache',
+          style: AppTheme.displayStyle(dialogCtx, size: 18),
         ),
         content: Text(
-          'This will remove all temporary files and WebView cookies.',
-          style: TextStyle(
+          'Removes temporary files and WebView cookies without deleting your Media Vault.',
+          style: AppTheme.bodyStyle(
+            dialogCtx,
+            size: 14,
             color: AppTheme.dimText(dialogCtx),
-            height: 1.4,
           ),
         ),
         actions: [
@@ -164,7 +136,11 @@ class _SettingsPageState extends State<SettingsPage> {
             onPressed: () => Navigator.pop(dialogCtx),
             child: Text(
               'Cancel',
-              style: TextStyle(color: AppTheme.dimText(dialogCtx)),
+              style: AppTheme.titleStyle(
+                dialogCtx,
+                size: 13.5,
+                color: AppTheme.dimText(dialogCtx),
+              ),
             ),
           ),
           ElevatedButton(
@@ -172,13 +148,6 @@ class _SettingsPageState extends State<SettingsPage> {
               Navigator.pop(dialogCtx);
               _clearCache();
             },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.accentCyan(dialogCtx),
-              foregroundColor: AppTheme.kOnGradient,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(11),
-              ),
-            ),
             child: const Text('Clear'),
           ),
         ],
@@ -194,37 +163,45 @@ class _SettingsPageState extends State<SettingsPage> {
     return Scaffold(
       body: AmbientBackground(
         child: SafeArea(
+          bottom: false,
           child: Column(
             children: [
-              const CyberPageHeader(
-                icon: Icons.tune_rounded,
+              CyberPageHeader(
                 title: 'Settings',
+                trailing: Text(
+                  'STUDIO CONFIG',
+                  style: AppTheme.monoStyle(
+                    context,
+                    size: 11,
+                    color: AppTheme.dimText(context),
+                  ),
+                ),
               ),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+                  padding: const EdgeInsets.fromLTRB(20, 6, 20, 28),
                   children: [
-                    // Visual Theme Mode Picker
+                    // 3-Card Visual Theme Selector
                     const SettingsSectionLabel(title: 'Appearance'),
                     ThemeModePicker(
                       currentMode: currentMode,
                       onChanged: (mode) => appState?.setThemeMode(mode),
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 22),
+
+                    // Playback & Interface
+                    const SettingsSectionLabel(title: 'Playback & Interface'),
                     SettingsGroupCard(
                       children: [
                         SettingsSwitchRow(
-                          icon: Icons.picture_in_picture_alt_rounded,
-                          title: 'Picture-in-Picture (PiP)',
-                          subtitle: 'Continue playing video in background',
-                          iconAccent: AppTheme.accentCyan(context),
+                          title: 'Picture-in-Picture',
+                          subtitle: 'Continue playback in background',
                           value: _pipEnabled,
                           onChanged: _togglePip,
                         ),
                         SettingsSwitchRow(
-                          icon: Icons.view_headline_rounded,
                           title: 'Compact List View',
-                          subtitle: 'Use smaller items in Library',
+                          subtitle: 'Use denser rows in Media Vault',
                           value: _compactList,
                           onChanged: (v) async {
                             setState(() => _compactList = v);
@@ -234,17 +211,15 @@ class _SettingsPageState extends State<SettingsPage> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 22),
 
-                    // General
-                    const SettingsSectionLabel(title: 'General'),
+                    // Capture & Storage
+                    const SettingsSectionLabel(title: 'Capture & Storage'),
                     SettingsGroupCard(
                       children: [
                         SettingsSwitchRow(
-                          icon: Icons.content_paste_rounded,
                           title: 'Auto-paste URL',
-                          subtitle: 'Detect links from clipboard on startup',
-                          iconAccent: AppTheme.accentCyan(context),
+                          subtitle: 'Read links from clipboard on launch',
                           value: _autoPasteUrl,
                           onChanged: (v) async {
                             setState(() => _autoPasteUrl = v);
@@ -253,9 +228,8 @@ class _SettingsPageState extends State<SettingsPage> {
                           },
                         ),
                         SettingsSwitchRow(
-                          icon: Icons.wifi_rounded,
                           title: 'WiFi Only Downloads',
-                          subtitle: 'Pause downloads on cellular data',
+                          subtitle: 'Pause active streams on cellular',
                           value: _wifiOnly,
                           onChanged: (v) async {
                             setState(() => _wifiOnly = v);
@@ -263,37 +237,26 @@ class _SettingsPageState extends State<SettingsPage> {
                             await prefs.setBool('wifi_only', v);
                           },
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 18),
-
-                    // Cache & Data
-                    const SettingsSectionLabel(title: 'Cache & Data'),
-                    SettingsGroupCard(
-                      children: [
                         SettingsTileRow(
-                          icon: Icons.cleaning_services_outlined,
                           title: 'Clear Cache',
-                          subtitle: 'Temporary files & browser cookies',
-                          iconAccent: AppTheme.kWarningAmber,
                           trailing: Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
+                              horizontal: 9,
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: AppTheme.kWarningAmber.withAlpha(26),
-                              borderRadius: BorderRadius.circular(10),
+                              color: AppTheme.surface(context),
+                              borderRadius: BorderRadius.circular(5),
                               border: Border.all(
-                                color: AppTheme.kWarningAmber.withAlpha(80),
+                                color: AppTheme.hairline(context),
                               ),
                             ),
                             child: Text(
                               _cacheSize,
-                              style: const TextStyle(
-                                color: AppTheme.kWarningAmber,
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700,
+                              style: AppTheme.monoStyle(
+                                context,
+                                size: 11.5,
+                                color: AppTheme.dimText(context),
                               ),
                             ),
                           ),
@@ -301,124 +264,53 @@ class _SettingsPageState extends State<SettingsPage> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 22),
 
-                    // About
-                    const SettingsSectionLabel(title: 'About'),
+                    // Signature MunDown v2.0 Brand Card
                     GlassCard(
-                      accentColor: AppTheme.neonPurple,
-                      borderAlpha: 0.25,
+                      borderRadius: 16,
                       padding: const EdgeInsets.all(16),
-                      margin: const EdgeInsets.only(bottom: 10),
                       child: Row(
                         children: [
-                          Container(
-                            width: 48,
-                            height: 48,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(14),
-                              gradient: AppTheme.brandGradient,
-                              boxShadow: AppTheme.neonGlow(
-                                AppTheme.neonPurple,
-                                intensity: 0.65,
-                              ),
-                            ),
-                            child: const Icon(
-                              Icons.bolt_rounded,
-                              color: AppTheme.kOnGradient,
-                              size: 26,
-                            ),
-                          ),
-                          const SizedBox(width: 14),
+                          const MunDownLogoMark(size: 40),
+                          const SizedBox(width: 12),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'MunDown',
-                                  style: TextStyle(
-                                    color: AppTheme.onSurface(context),
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w800,
+                                  'MunDown v2.0',
+                                  style: AppTheme.displayStyle(
+                                    context,
+                                    size: 16,
                                     letterSpacing: -0.2,
                                   ),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  'Fast local video & audio downloader',
-                                  style: TextStyle(
-                                    color: AppTheme.dimText(context),
-                                    fontSize: 12,
+                                  'LOCAL-FIRST • ZERO TELEMETRY',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTheme.monoStyle(
+                                    context,
+                                    size: 10.5,
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 9,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppTheme.neonCyan.withAlpha(24),
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                color: AppTheme.accentCyan(context)
-                                    .withAlpha(80),
-                              ),
-                            ),
-                            child: Text(
-                              'v1.5.0',
-                              style: TextStyle(
-                                color: AppTheme.accentCyan(context),
-                                fontSize: 11,
-                                fontWeight: FontWeight.w800,
-                              ),
+                          const SizedBox(width: 8),
+                          Text(
+                            'BUILD 2026',
+                            style: AppTheme.monoStyle(
+                              context,
+                              size: 11,
+                              weight: FontWeight.w600,
+                              color: AppTheme.primary(context),
                             ),
                           ),
                         ],
                       ),
-                    ),
-                    SettingsGroupCard(
-                      children: [
-                        SettingsTileRow(
-                          icon: Icons.code_rounded,
-                          title: 'Source Code',
-                          subtitle: 'github.com/MunDown',
-                          onTap: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  'Not implemented in MVP',
-                                  style: TextStyle(
-                                    color: AppTheme.accentPurple(context),
-                                    fontSize: 13,
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                        SettingsTileRow(
-                          icon: Icons.star_rounded,
-                          title: 'Rate App',
-                          subtitle: 'Love MunDown? Let us know!',
-                          iconAccent: AppTheme.accentCyan(context),
-                          onTap: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  'Thank you for using MunDown!',
-                                  style: TextStyle(
-                                    color: AppTheme.accentCyan(context),
-                                    fontSize: 13,
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ],
                     ),
                   ],
                 ),

@@ -60,7 +60,7 @@ class _BrowserPageState extends State<BrowserPage>
 
     _controller = WebViewController.fromPlatformCreationParams(params)
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setBackgroundColor(AppTheme.kDeepBg)
+      ..setBackgroundColor(AppTheme.darkBg)
       ..setUserAgent(_userAgent)
       ..setNavigationDelegate(
         NavigationDelegate(
@@ -99,9 +99,7 @@ class _BrowserPageState extends State<BrowserPage>
               });
             }
           },
-          onNavigationRequest: (request) {
-            return NavigationDecision.navigate;
-          },
+          onNavigationRequest: (request) => NavigationDecision.navigate,
         ),
       )
       ..loadRequest(Uri.parse('about:blank'));
@@ -114,9 +112,7 @@ class _BrowserPageState extends State<BrowserPage>
     }
   }
 
-  bool _isStartPage(String url) {
-    return url.isEmpty || url == 'about:blank';
-  }
+  bool _isStartPage(String url) => url.isEmpty || url == 'about:blank';
 
   void _injectAdBlocker() {
     const js = '''
@@ -175,24 +171,25 @@ class _BrowserPageState extends State<BrowserPage>
     }
   }
 
-  void _showStatusSnack(String message, {IconData? icon, Color? accent}) {
+  void _showStatusSnack(String message, {IconData? icon}) {
     if (!mounted) return;
-    final color = accent ?? AppTheme.accentCyan(context);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Row(
           children: [
             if (icon != null) ...[
-              Icon(icon, color: color, size: 18),
+              Icon(icon, color: AppTheme.primary(context), size: 17),
               const SizedBox(width: 10),
             ],
             Expanded(
               child: Text(
                 message,
-                style: TextStyle(
-                  color: AppTheme.onSurface(context),
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
+                style: AppTheme.bodyStyle(
+                  context,
+                  size: 13,
+                  color: AppTheme.isDark(context)
+                      ? AppTheme.darkOnSurface
+                      : Colors.white,
                 ),
               ),
             ),
@@ -208,7 +205,7 @@ class _BrowserPageState extends State<BrowserPage>
 
     context.read<DownloaderBloc>().add(StartDownloadEvent(url: url));
     _showStatusSnack(
-      'Download started — view progress in Downloads',
+      'Capture started — switch to Downloads to monitor',
       icon: Icons.download_done_rounded,
     );
   }
@@ -235,18 +232,16 @@ class _BrowserPageState extends State<BrowserPage>
               ),
             if (_isLoading)
               SizedBox(
-                height: 3,
+                height: 2.5,
                 child: LayoutBuilder(
                   builder: (context, constraints) => Stack(
                     children: [
-                      Container(color: AppTheme.divider(context)),
+                      Container(color: AppTheme.hairline(context)),
                       AnimatedContainer(
-                        duration: const Duration(milliseconds: 180),
+                        duration: const Duration(milliseconds: 160),
                         width: constraints.maxWidth *
                             _loadingProgress.clamp(0.05, 1.0),
-                        decoration: const BoxDecoration(
-                          gradient: AppTheme.brandGradient,
-                        ),
+                        color: AppTheme.primary(context),
                       ),
                     ],
                   ),
@@ -271,27 +266,29 @@ class _BrowserPageState extends State<BrowserPage>
                 ],
               ),
             ),
-            BrowserBottomBar(
-              isStartPage: isStartPage,
-              isLoading: _isLoading,
-              isFetchingStreams: _isFetchingStreams,
-              onBack: () => _controller.goBack(),
-              onForward: () => _controller.goForward(),
-              onHome: _loadStartPage,
-              onReload: () => _isLoading
-                  ? _controller.loadRequest(Uri.parse('about:blank'))
-                  : _controller.reload(),
-              onHistory: () => _showStatusSnack(
-                'History logged successfully',
-                icon: Icons.history_rounded,
+            // Hide extra browser bar on Start Page so the UI stays ultra-clean
+            // like Stitch BrowserStart.html — show it immediately once browsing!
+            if (!isStartPage)
+              BrowserBottomBar(
+                isStartPage: isStartPage,
+                isLoading: _isLoading,
+                isFetchingStreams: _isFetchingStreams,
+                onBack: () => _controller.goBack(),
+                onForward: () => _controller.goForward(),
+                onHome: _loadStartPage,
+                onReload: () => _isLoading
+                    ? _controller.loadRequest(Uri.parse('about:blank'))
+                    : _controller.reload(),
+                onHistory: () => _showStatusSnack(
+                  'History logged',
+                  icon: Icons.history_rounded,
+                ),
+                onBookmarks: () => _showStatusSnack(
+                  'Saved to Bookmarks',
+                  icon: Icons.bookmark_added_rounded,
+                ),
+                onDownloadPressed: _onDownloadPressed,
               ),
-              onBookmarks: () => _showStatusSnack(
-                'Saved to Bookmarks',
-                icon: Icons.bookmark_added_rounded,
-                accent: AppTheme.accentPurple(context),
-              ),
-              onDownloadPressed: _onDownloadPressed,
-            ),
           ],
         ),
       ),

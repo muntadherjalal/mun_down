@@ -5,6 +5,8 @@ import '../../../../core/widgets/widgets.dart';
 import '../../domain/entities/downloaded_file_info.dart';
 import 'meta_chip.dart';
 
+/// Full-bleed 16:9 cinematic Media Vault card faithfully built from Stitch
+/// `MediaLibraryVault.html`, including the Vermilion biometric VAULT lock state.
 class FileListCard extends StatelessWidget {
   final DownloadedFileInfo file;
   final bool isLocked;
@@ -25,101 +27,130 @@ class FileListCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accentColor = isLocked
-        ? AppTheme.kWarningAmber
-        : file.isVideo
-            ? AppTheme.accentPurple(context)
-            : file.isAudio
-                ? AppTheme.accentCyan(context)
-                : AppTheme.kWarningAmber;
-
-    final iconData = isLocked
-        ? Icons.lock_rounded
-        : file.isVideo
-            ? Icons.play_arrow_rounded
-            : file.isAudio
-                ? Icons.audiotrack_rounded
-                : Icons.insert_drive_file_rounded;
+    final primary = AppTheme.primary(context);
+    final hasThumb = file.metadata?.thumbnailUrl != null;
 
     return GlassCard(
-      borderRadius: 18,
-      accentColor: isLocked ? AppTheme.kWarningAmber : accentColor,
-      borderAlpha: isLocked ? 0.34 : 0.16,
+      borderRadius: 16,
+      accentColor: isLocked ? primary : null,
+      borderAlpha: isLocked ? 0.55 : 0.0,
       onTap: onOpen,
-      padding: const EdgeInsets.fromLTRB(12, 12, 6, 12),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Cinematic thumbnail with duration/play overlay
-          SizedBox(
-            width: 72,
-            height: 58,
+          // 16:9 Cinema Frame
+          AspectRatio(
+            aspectRatio: 16 / 9,
             child: Stack(
               fit: StackFit.expand,
               children: [
                 Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(13),
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        accentColor.withAlpha(55),
-                        accentColor.withAlpha(20),
-                      ],
-                    ),
-                    border: Border.all(color: accentColor.withAlpha(70)),
-                  ),
-                  child: file.metadata?.thumbnailUrl != null && !isLocked
-                      ? ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
+                  color: AppTheme.surface(context),
+                  child: hasThumb
+                      ? Opacity(
+                          opacity: isLocked ? 0.30 : 1.0,
                           child: Image.network(
                             file.metadata!.thumbnailUrl!,
                             fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) =>
-                                Icon(iconData, color: accentColor, size: 26),
+                            errorBuilder: (_, _, _) => _mediaPlaceholder(context),
                           ),
                         )
-                      : Icon(iconData, color: accentColor, size: 26),
+                      : _mediaPlaceholder(context),
                 ),
-                if (file.metadata?.thumbnailUrl != null && !isLocked)
-                  Center(
-                    child: Container(
-                      width: 26,
-                      height: 26,
+
+                // Locked VAULT Overlay
+                if (isLocked)
+                  Container(
+                    color: AppTheme.darkSurfaceLowest.withAlpha(165),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          width: 42,
+                          height: 42,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: primary,
+                          ),
+                          child: Icon(
+                            Icons.lock_rounded,
+                            color: AppTheme.onPrimary(context),
+                            size: 20,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'FACE ID • VAULT',
+                          style: AppTheme.monoStyle(
+                            context,
+                            size: 11,
+                            weight: FontWeight.w600,
+                            color: AppTheme.darkOnSurface,
+                            letterSpacing: 1.0,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                // Top-right action menu
+                Positioned(
+                  top: 6,
+                  right: 6,
+                  child: PopupMenuButton<String>(
+                    padding: EdgeInsets.zero,
+                    icon: Container(
+                      width: 32,
+                      height: 32,
                       decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: AppTheme.kPlayerBg.withAlpha(155),
+                        color: AppTheme.darkSurfaceLowest.withAlpha(200),
+                        borderRadius: BorderRadius.circular(8),
                         border: Border.all(
-                          color: AppTheme.kOnGradient.withAlpha(140),
-                          width: 1,
+                          color: AppTheme.darkOutlineVariant,
                         ),
                       ),
                       child: const Icon(
-                        Icons.play_arrow_rounded,
-                        color: AppTheme.kOnGradient,
-                        size: 16,
+                        Icons.more_horiz_rounded,
+                        color: AppTheme.darkOnSurface,
+                        size: 18,
                       ),
                     ),
+                    color: AppTheme.surfaceLow(context),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      side: BorderSide(color: AppTheme.hairline(context)),
+                    ),
+                    onSelected: (v) {
+                      if (v == 'play') onOpen();
+                      if (v == 'share') onShare();
+                      if (v == 'lock') onLock();
+                      if (v == 'delete') onDelete();
+                    },
+                    itemBuilder: (ctx) => _buildMenuItems(ctx),
                   ),
-                if (file.displayDuration != null && !isLocked)
+                ),
+
+                // Bottom-right monospace duration badge
+                if (file.displayDuration != null)
                   Positioned(
-                    right: 4,
-                    bottom: 4,
+                    right: 8,
+                    bottom: 8,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 5,
-                        vertical: 1.5,
+                        horizontal: 7,
+                        vertical: 3,
                       ),
                       decoration: BoxDecoration(
-                        color: AppTheme.kPlayerBg.withAlpha(195),
+                        color: AppTheme.darkSurfaceLowest.withAlpha(225),
                         borderRadius: BorderRadius.circular(5),
                       ),
                       child: Text(
                         file.displayDuration!,
-                        style: const TextStyle(
-                          color: AppTheme.kOnGradient,
-                          fontSize: 9,
-                          fontWeight: FontWeight.w700,
+                        style: AppTheme.monoStyle(
+                          context,
+                          size: 11,
+                          weight: FontWeight.w600,
+                          color: AppTheme.darkOnSurface,
                         ),
                       ),
                     ),
@@ -127,155 +158,142 @@ class FileListCard extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 13),
 
-          // File details
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          // Metadata Footer
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
               children: [
-                Text(
-                  file.displayTitle,
-                  style: TextStyle(
-                    color: AppTheme.onSurface(context),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.1,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        file.displayTitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTheme.titleStyle(context, size: 15),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        isLocked
+                            ? 'ENCRYPTED • ${file.formattedSize}'
+                            : '${file.isVideo ? 'VIDEO' : file.isAudio ? 'AUDIO' : 'FILE'} • ${file.formattedSize}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTheme.monoStyle(
+                          context,
+                          size: 11.5,
+                          color: isLocked ? primary : AppTheme.dimText(context),
+                        ),
+                      ),
+                    ],
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
-                if (file.displayAuthor != 'Unknown Author')
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Text(
-                      file.displayAuthor,
-                      style: TextStyle(
-                        color: AppTheme.dimText(context),
-                        fontSize: 12,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                const SizedBox(height: 6),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 4,
-                  children: [
-                    MetaChip(text: file.formattedSize, color: accentColor),
-                    MetaChip(
-                      text: file.extension.toUpperCase(),
-                      color: accentColor,
-                      outlined: true,
-                    ),
-                    if (isLocked)
-                      const MetaChip(
-                        text: 'VAULT',
-                        icon: Icons.lock_rounded,
-                        color: AppTheme.kWarningAmber,
-                        outlined: true,
-                      ),
-                  ],
+                const SizedBox(width: 10),
+                MetaChip(
+                  text: isLocked ? 'VAULT' : file.extension.toUpperCase(),
+                  filledPrimary: isLocked,
                 ),
               ],
             ),
           ),
-
-          // Action menu
-          PopupMenuButton<String>(
-            icon: Icon(
-              Icons.more_vert_rounded,
-              color: AppTheme.dimText(context),
-              size: 20,
-            ),
-            color: AppTheme.surface(context),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-              side: BorderSide(color: AppTheme.glassBorder(context)),
-            ),
-            onSelected: (value) {
-              if (value == 'play') onOpen();
-              if (value == 'share') onShare();
-              if (value == 'lock') onLock();
-              if (value == 'delete') onDelete();
-            },
-            itemBuilder: (context) => [
-              PopupMenuItem(
-                value: 'play',
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.play_arrow_rounded,
-                      color: AppTheme.accentCyan(context),
-                      size: 18,
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      file.isVideo ? 'Play Video' : 'Play Audio',
-                      style: TextStyle(color: AppTheme.onSurface(context)),
-                    ),
-                  ],
-                ),
-              ),
-              PopupMenuItem(
-                value: 'share',
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.share_rounded,
-                      color: AppTheme.accentPurple(context),
-                      size: 18,
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      'Share',
-                      style: TextStyle(color: AppTheme.onSurface(context)),
-                    ),
-                  ],
-                ),
-              ),
-              PopupMenuItem(
-                value: 'lock',
-                child: Row(
-                  children: [
-                    Icon(
-                      isLocked
-                          ? Icons.lock_open_rounded
-                          : Icons.lock_rounded,
-                      color: AppTheme.kWarningAmber,
-                      size: 18,
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      isLocked ? 'Unlock File' : 'Move to Vault',
-                      style: TextStyle(color: AppTheme.onSurface(context)),
-                    ),
-                  ],
-                ),
-              ),
-              const PopupMenuDivider(),
-              const PopupMenuItem(
-                value: 'delete',
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.delete_outline_rounded,
-                      color: AppTheme.kErrorRed,
-                      size: 18,
-                    ),
-                    SizedBox(width: 10),
-                    Text(
-                      'Delete',
-                      style: TextStyle(color: AppTheme.kErrorRed),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
         ],
       ),
     );
+  }
+
+  Widget _mediaPlaceholder(BuildContext context) {
+    return Center(
+      child: Container(
+        width: 48,
+        height: 48,
+        decoration: BoxDecoration(
+          color: AppTheme.surfaceHigh(context),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppTheme.hairline(context)),
+        ),
+        child: Icon(
+          file.isAudio ? Icons.graphic_eq_rounded : Icons.play_arrow_rounded,
+          color: AppTheme.primary(context),
+          size: 24,
+        ),
+      ),
+    );
+  }
+
+  List<PopupMenuEntry<String>> _buildMenuItems(BuildContext context) {
+    return [
+      PopupMenuItem(
+        value: 'play',
+        child: Row(
+          children: [
+            Icon(
+              Icons.play_arrow_rounded,
+              color: AppTheme.primary(context),
+              size: 18,
+            ),
+            const SizedBox(width: 10),
+            Text(
+              file.isVideo ? 'Play Video' : 'Play Audio',
+              style: AppTheme.bodyStyle(context, size: 13.5),
+            ),
+          ],
+        ),
+      ),
+      PopupMenuItem(
+        value: 'share',
+        child: Row(
+          children: [
+            Icon(
+              Icons.ios_share_rounded,
+              color: AppTheme.onSurface(context),
+              size: 17,
+            ),
+            const SizedBox(width: 10),
+            Text('Share', style: AppTheme.bodyStyle(context, size: 13.5)),
+          ],
+        ),
+      ),
+      PopupMenuItem(
+        value: 'lock',
+        child: Row(
+          children: [
+            Icon(
+              isLocked ? Icons.lock_open_rounded : Icons.lock_outline_rounded,
+              color: AppTheme.primary(context),
+              size: 17,
+            ),
+            const SizedBox(width: 10),
+            Text(
+              isLocked ? 'Unlock File' : 'Move to Vault',
+              style: AppTheme.bodyStyle(context, size: 13.5),
+            ),
+          ],
+        ),
+      ),
+      const PopupMenuDivider(),
+      PopupMenuItem(
+        value: 'delete',
+        child: Row(
+          children: [
+            Icon(
+              Icons.delete_outline_rounded,
+              color: AppTheme.error(context),
+              size: 17,
+            ),
+            const SizedBox(width: 10),
+            Text(
+              'Delete',
+              style: AppTheme.bodyStyle(
+                context,
+                size: 13.5,
+                color: AppTheme.error(context),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ];
   }
 }

@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 
 import '../../../../core/themes/app_theme.dart';
@@ -11,49 +9,36 @@ class FetchingPill extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: Colors.transparent,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(30),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-            decoration: BoxDecoration(
-              color: AppTheme.glass(context),
-              borderRadius: BorderRadius.circular(30),
-              border: Border.all(
-                color: AppTheme.accentCyan(context).withAlpha(100),
-                width: 1.2,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+        decoration: BoxDecoration(
+          color: AppTheme.surfaceLow(context),
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: AppTheme.primary(context), width: 1.2),
+          boxShadow: AppTheme.dockShadow(context),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                valueColor: AlwaysStoppedAnimation(AppTheme.primary(context)),
               ),
-              boxShadow: AppTheme.cardShadow(
+            ),
+            const SizedBox(width: 10),
+            Text(
+              'EXTRACTING STREAMS...',
+              style: AppTheme.monoStyle(
                 context,
-                accentGlow: AppTheme.neonCyan,
+                size: 11.5,
+                weight: FontWeight.w600,
+                color: AppTheme.onSurface(context),
               ),
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.2,
-                    valueColor: AlwaysStoppedAnimation(
-                      AppTheme.accentCyan(context),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Text(
-                  'Fetching qualities...',
-                  style: TextStyle(
-                    color: AppTheme.onSurface(context),
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
+          ],
         ),
       ),
     );

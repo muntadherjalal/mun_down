@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../themes/app_theme.dart';
 
-/// Smooth animated shimmer skeleton block (zero external packages).
+/// Clean tonal shimmer skeleton block aligned with MunDown Studio surfaces.
 class CyberShimmer extends StatefulWidget {
   final double? width;
   final double height;
@@ -28,7 +28,7 @@ class _CyberShimmerState extends State<CyberShimmer>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1400),
+      duration: const Duration(milliseconds: 1300),
     )..repeat();
   }
 
@@ -40,9 +40,8 @@ class _CyberShimmerState extends State<CyberShimmer>
 
   @override
   Widget build(BuildContext context) {
-    final base = AppTheme.onSurface(context);
-    final baseAlpha = AppTheme.isDark(context) ? 18 : 16;
-    final highlightAlpha = AppTheme.isDark(context) ? 44 : 34;
+    final base = AppTheme.surfaceHigh(context);
+    final highlight = AppTheme.surfaceHighest(context);
 
     return AnimatedBuilder(
       animation: _controller,
@@ -56,11 +55,7 @@ class _CyberShimmerState extends State<CyberShimmer>
             gradient: LinearGradient(
               begin: Alignment(slide - 0.8, 0),
               end: Alignment(slide + 0.8, 0),
-              colors: [
-                base.withAlpha(baseAlpha),
-                base.withAlpha(highlightAlpha),
-                base.withAlpha(baseAlpha),
-              ],
+              colors: [base, highlight, base],
             ),
           ),
         );

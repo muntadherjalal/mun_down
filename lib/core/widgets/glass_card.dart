@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../themes/app_theme.dart';
 
-/// Reusable Cyber Glass surface container with translucent fill, subtle sheen,
-/// hairline specular border, and optional accent glow.
+/// Architectural tonal surface container with razor-sharp 1px hairline border
+/// matching MunDown Studio `DESIGN.md` (Surface Container Low + Outline Variant).
 class GlassCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry? padding;
@@ -12,6 +12,7 @@ class GlassCard extends StatelessWidget {
   final Color? accentColor;
   final double borderAlpha;
   final bool elevated;
+  final Color? backgroundColor;
   final VoidCallback? onTap;
 
   const GlassCard({
@@ -19,48 +20,33 @@ class GlassCard extends StatelessWidget {
     required this.child,
     this.padding,
     this.margin,
-    this.borderRadius = 20,
+    this.borderRadius = 16,
     this.accentColor,
-    this.borderAlpha = 0.24,
-    this.elevated = true,
+    this.borderAlpha = 0.5,
+    this.elevated = false,
+    this.backgroundColor,
     this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final dark = AppTheme.isDark(context);
     final radius = BorderRadius.circular(borderRadius);
     final borderColor = accentColor != null
-        ? accentColor!.withAlpha((255 * (dark ? borderAlpha : borderAlpha * 1.15)).round())
-        : AppTheme.glassBorder(context);
-
-    final gradientColors = dark
-        ? [
-            Color.lerp(AppTheme.elevatedSurface(context), Colors.white, 0.03)!
-                .withAlpha(220),
-            AppTheme.surface(context).withAlpha(210),
-          ]
-        : [
-            AppTheme.surface(context),
-            AppTheme.elevatedSurface(context),
-          ];
+        ? accentColor!.withAlpha((255 * borderAlpha).clamp(0, 255).round())
+        : AppTheme.hairline(context);
 
     final decoration = BoxDecoration(
+      color: backgroundColor ?? AppTheme.surfaceLow(context),
       borderRadius: radius,
-      gradient: LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: gradientColors,
+      border: Border.all(
+        color: borderColor,
+        width: accentColor != null && borderAlpha >= 0.9 ? 1.6 : 1.0,
       ),
-      border: Border.all(color: borderColor, width: 1.1),
-      boxShadow: elevated
-          ? AppTheme.cardShadow(context, accentGlow: accentColor)
-          : null,
+      boxShadow: elevated ? AppTheme.cardShadow(context) : null,
     );
 
-    Widget content = padding != null
-        ? Padding(padding: padding!, child: child)
-        : child;
+    Widget content =
+        padding != null ? Padding(padding: padding!, child: child) : child;
 
     if (onTap != null) {
       content = Material(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mun_down/core/themes/app_theme.dart';
+import 'package:mun_down/core/widgets/widgets.dart';
 import 'package:mun_down/features/browser/presentation/widgets/widgets.dart';
 import 'package:mun_down/features/downloader/domain/entities/download_entity.dart';
 import 'package:mun_down/features/downloader/presentation/widgets/widgets.dart';
@@ -17,9 +18,8 @@ void main() {
   }
 
   testWidgets(
-    'Cyber Glass widgets render cleanly without overflow in Dark & Light mode',
+    'MunDown Studio v2.0 UI renders cleanly without overflow in Dark & Light mode',
     (tester) async {
-      // Test at realistic compact phone viewport (375 x 812)
       tester.view.physicalSize = const Size(375, 812);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -56,20 +56,20 @@ void main() {
             theme: theme,
           ),
         );
-        expect(find.text('Download Media'), findsOneWidget);
+        expect(find.text('Capture Stream'), findsOneWidget);
 
         await tester.pumpWidget(
           wrapTheme(
             DownloadActiveCard(
               entity: const DownloadEntity(
                 id: '1',
-                originalUrl: 'https://example.com/video.mp4',
-                title: 'Sample 4K Video Title That Could Be Very Long',
+                originalUrl: 'https://vimeo.com/123456',
+                title: 'Industrial Form: Analog Optics & Tactile Hardware',
                 progress: 0.68,
                 savePath: '/tmp/video.mp4',
                 status: DownloadStatus.downloading,
-                totalBytes: 10 * 1024 * 1024,
-                receivedBytes: 6800 * 1024,
+                totalBytes: 48 * 1024 * 1024,
+                receivedBytes: 32400 * 1024,
               ),
               isPaused: false,
               onPrimaryAction: () {},
@@ -79,7 +79,7 @@ void main() {
           ),
         );
         expect(find.text('68%'), findsOneWidget);
-        expect(find.text('DOWNLOADING'), findsOneWidget);
+        expect(find.text('DOWNLOADING • HD'), findsOneWidget);
 
         await tester.pumpWidget(
           wrapTheme(
@@ -98,7 +98,7 @@ void main() {
         await tester.pumpWidget(
           wrapTheme(
             Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(20),
               child: ThemeModePicker(
                 currentMode: selectedMode,
                 onChanged: (m) => selectedMode = m,
@@ -114,7 +114,11 @@ void main() {
         await tester.pumpWidget(
           wrapTheme(EmptyFilesWidget(onBrowseTap: () {}), theme: theme),
         );
-        expect(find.text('Your Library is Empty'), findsOneWidget);
+        expect(find.text('Your Media Vault is empty.'), findsOneWidget);
+
+        await tester.pumpWidget(
+          wrapTheme(const Center(child: MunDownLogoMark(size: 48)), theme: theme),
+        );
 
         urlController.dispose();
       }

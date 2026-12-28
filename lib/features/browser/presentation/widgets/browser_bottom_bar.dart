@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../../core/themes/app_theme.dart';
 import '../../../../core/widgets/cyber_gradient_button.dart';
 
+/// Compact studio browser action bar shown ONLY while browsing an active
+/// webpage (hidden on the clean start page so there is zero double-bar clutter!).
 class BrowserBottomBar extends StatelessWidget {
   final bool isStartPage;
   final bool isLoading;
@@ -31,32 +33,18 @@ class BrowserBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = AppTheme.isDark(context);
-
     return Container(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
       decoration: BoxDecoration(
-        color: isDark
-            ? AppTheme.surface(context).withAlpha(240)
-            : AppTheme.surface(context),
+        color: AppTheme.surfaceLow(context),
         border: Border(
-          top: BorderSide(color: AppTheme.glassBorder(context), width: 1),
+          top: BorderSide(color: AppTheme.hairline(context), width: 1),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: isDark
-                ? Colors.black.withAlpha(70)
-                : const Color(0xFF1A1F3C).withAlpha(14),
-            blurRadius: 14,
-            offset: const Offset(0, -4),
-          ),
-        ],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               _ToolbarIcon(
                 icon: Icons.arrow_back_ios_new_rounded,
@@ -69,7 +57,7 @@ class BrowserBottomBar extends StatelessWidget {
                 onTap: onForward,
               ),
               _ToolbarIcon(
-                icon: Icons.home_rounded,
+                icon: Icons.home_outlined,
                 label: 'Home',
                 onTap: onHome,
               ),
@@ -85,7 +73,7 @@ class BrowserBottomBar extends StatelessWidget {
                 onTap: onHistory,
               ),
               _ToolbarIcon(
-                icon: Icons.bookmark_outline_rounded,
+                icon: Icons.bookmark_border_rounded,
                 label: 'Saved',
                 onTap: onBookmarks,
               ),
@@ -94,14 +82,14 @@ class BrowserBottomBar extends StatelessWidget {
           const SizedBox(height: 8),
           CyberGradientButton(
             label: isFetchingStreams
-                ? 'Extracting media...'
+                ? 'Extracting stream...'
                 : isStartPage
-                    ? 'Browse a page to download'
-                    : 'Download Media',
+                    ? 'Open a video to capture'
+                    : 'Capture Stream',
             icon: isFetchingStreams ? null : Icons.download_rounded,
             loading: isFetchingStreams,
-            height: 46,
-            borderRadius: 14,
+            height: 44,
+            borderRadius: 12,
             onPressed: isStartPage || isFetchingStreams
                 ? null
                 : onDownloadPressed,
@@ -127,13 +115,13 @@ class _ToolbarIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final activeColor = AppTheme.accentCyan(context);
+    final activeColor = AppTheme.primary(context);
     return Expanded(
       child: InkWell(
         borderRadius: BorderRadius.circular(10),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 5),
+          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -141,7 +129,7 @@ class _ToolbarIcon extends StatelessWidget {
                 icon,
                 color: highlighted
                     ? activeColor
-                    : AppTheme.onSurface(context).withAlpha(190),
+                    : AppTheme.onSurface(context),
                 size: 18,
               ),
               const SizedBox(height: 2),
@@ -149,10 +137,10 @@ class _ToolbarIcon extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
+                style: AppTheme.monoStyle(
+                  context,
+                  size: 9,
                   color: highlighted ? activeColor : AppTheme.dimText(context),
-                  fontSize: 9.5,
-                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],

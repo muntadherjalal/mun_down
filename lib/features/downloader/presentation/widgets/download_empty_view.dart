@@ -4,9 +4,9 @@ import 'package:flutter/services.dart';
 import '../../../../core/themes/app_theme.dart';
 import '../../../../core/widgets/widgets.dart';
 
-/// Cyber Glass empty state for the Downloads tab with animated pulsing orb
-/// and quick actions to paste a URL or open the Browser tab.
-class DownloadEmptyView extends StatefulWidget {
+/// Clean architectural empty state for Downloads Studio with quick clipboard
+/// capture and Browser jump controls.
+class DownloadEmptyView extends StatelessWidget {
   final VoidCallback? onBrowseTap;
   final ValueChanged<String> onPasteUrl;
 
@@ -16,41 +16,24 @@ class DownloadEmptyView extends StatefulWidget {
     required this.onPasteUrl,
   });
 
-  @override
-  State<DownloadEmptyView> createState() => _DownloadEmptyViewState();
-}
-
-class _DownloadEmptyViewState extends State<DownloadEmptyView>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _pulseController;
-
-  @override
-  void initState() {
-    super.initState();
-    _pulseController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 2200),
-    )..repeat(reverse: true);
-  }
-
-  @override
-  void dispose() {
-    _pulseController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _handlePaste() async {
+  Future<void> _handlePaste(BuildContext context) async {
     final data = await Clipboard.getData(Clipboard.kTextPlain);
     final url = data?.text?.trim();
     if (url != null &&
         (url.startsWith('http://') || url.startsWith('https://'))) {
-      widget.onPasteUrl(url);
-    } else if (mounted) {
+      onPasteUrl(url);
+    } else if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Copy a valid video or media link first',
-            style: TextStyle(color: AppTheme.onSurface(context), fontSize: 13),
+            'Copy a valid video or media URL first',
+            style: AppTheme.bodyStyle(
+              context,
+              size: 13,
+              color: AppTheme.isDark(context)
+                  ? AppTheme.darkOnSurface
+                  : Colors.white,
+            ),
           ),
         ),
       );
@@ -59,78 +42,94 @@ class _DownloadEmptyViewState extends State<DownloadEmptyView>
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            NeonPulseOrb(
-              animation: _pulseController,
-              size: 82,
-              icon: Icons.download_rounded,
-            ),
-            const SizedBox(height: 22),
-            Text(
-              'No Active Downloads',
-              style: TextStyle(
-                color: AppTheme.onSurface(context),
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.3,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Browse any site and tap Download, or paste a direct media URL from your clipboard.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: AppTheme.dimText(context),
-                fontSize: 13.5,
-                height: 1.45,
-              ),
-            ),
-            const SizedBox(height: 26),
-            SizedBox(
-              width: 240,
-              child: CyberGradientButton(
-                label: 'Paste & Download',
-                icon: Icons.content_paste_go_rounded,
-                height: 48,
-                borderRadius: 15,
-                onPressed: _handlePaste,
-              ),
-            ),
-            if (widget.onBrowseTap != null) ...[
-              const SizedBox(height: 12),
-              SizedBox(
-                width: 240,
-                child: OutlinedButton.icon(
-                  onPressed: widget.onBrowseTap,
-                  icon: Icon(
-                    Icons.language_rounded,
-                    size: 18,
-                    color: AppTheme.accentCyan(context),
-                  ),
-                  label: Text(
-                    'Open Browser',
-                    style: TextStyle(
-                      color: AppTheme.onSurface(context),
-                      fontWeight: FontWeight.w600,
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          GlassCard(
+            borderRadius: 18,
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const MunDownLogoMark(size: 44),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppTheme.surface(context),
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: AppTheme.hairline(context)),
+                      ),
+                      child: Text(
+                        'STANDBY',
+                        style: AppTheme.monoStyle(
+                          context,
+                          size: 10.5,
+                          weight: FontWeight.w600,
+                        ),
+                      ),
                     ),
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 13),
-                    side: BorderSide(color: AppTheme.glassBorder(context)),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(15),
-                    ),
+                  ],
+                ),
+                const SizedBox(height: 22),
+                Text(
+                  'Ready to capture.',
+                  style: AppTheme.displayStyle(context, size: 24),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Paste a direct media URL from your clipboard or launch the stream browser to extract video & audio.',
+                  style: AppTheme.bodyStyle(
+                    context,
+                    size: 13.5,
+                    color: AppTheme.dimText(context),
                   ),
                 ),
-              ),
-            ],
-          ],
-        ),
+                const SizedBox(height: 24),
+                CyberGradientButton(
+                  label: 'Paste & Download',
+                  icon: Icons.content_paste_go_rounded,
+                  height: 46,
+                  borderRadius: 12,
+                  onPressed: () => _handlePaste(context),
+                ),
+                if (onBrowseTap != null) ...[
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 46,
+                    child: OutlinedButton.icon(
+                      onPressed: onBrowseTap,
+                      icon: Icon(
+                        Icons.explore_outlined,
+                        size: 18,
+                        color: AppTheme.onSurface(context),
+                      ),
+                      label: Text(
+                        'Open Browser',
+                        style: AppTheme.titleStyle(context, size: 14),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: AppTheme.surface(context),
+                        side: BorderSide(color: AppTheme.hairline(context)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:ui';
 
 import 'package:audio_session/audio_session.dart';
 import 'package:flutter/material.dart';
@@ -7,10 +6,10 @@ import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 
 import '../../../../core/themes/app_theme.dart';
+import '../../../../core/widgets/mundown_logo_mark.dart';
 import '../../domain/entities/downloaded_file_info.dart';
 
-/// Plays downloaded video or audio using media_kit (libmpv) inside a refined
-/// Cyber Glass cinema & audio showcase shell.
+/// Matte Obsidian Studio playback screen using media_kit (libmpv).
 class VideoPlayerView extends StatefulWidget {
   final DownloadedFileInfo file;
 
@@ -41,7 +40,6 @@ class _VideoPlayerViewState extends State<VideoPlayerView> {
         setState(() {
           _hasError = true;
           _errorMessage = 'File not found or deleted';
-          _ready = false;
         });
       }
       return;
@@ -53,7 +51,6 @@ class _VideoPlayerViewState extends State<VideoPlayerView> {
         setState(() {
           _hasError = true;
           _errorMessage = 'File is empty';
-          _ready = false;
         });
       }
       return;
@@ -71,23 +68,16 @@ class _VideoPlayerViewState extends State<VideoPlayerView> {
       _controller = VideoController(_player!);
 
       await _player!.open(Media(widget.file.path));
-
-      await _player!.stream.duration.firstWhere(
-        (d) => d.inMilliseconds > 0,
-      );
+      await _player!.stream.duration.firstWhere((d) => d.inMilliseconds > 0);
 
       if (mounted) setState(() => _ready = true);
     } catch (e) {
-      _setError(e.toString());
-    }
-  }
-
-  void _setError(String msg) {
-    if (mounted) {
-      setState(() {
-        _hasError = true;
-        _errorMessage = msg;
-      });
+      if (mounted) {
+        setState(() {
+          _hasError = true;
+          _errorMessage = e.toString();
+        });
+      }
     }
   }
 
@@ -99,36 +89,30 @@ class _VideoPlayerViewState extends State<VideoPlayerView> {
 
   @override
   Widget build(BuildContext context) {
-    final isVideo = widget.file.isVideo;
-    final accent = isVideo ? AppTheme.neonPurple : AppTheme.neonCyan;
-
     return Scaffold(
       backgroundColor: AppTheme.kPlayerBg,
-      extendBodyBehindAppBar: !isVideo,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leadingWidth: 58,
         leading: Padding(
-          padding: const EdgeInsets.only(left: 12),
+          padding: const EdgeInsets.only(left: 14),
           child: Center(
             child: InkWell(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(10),
               onTap: () => Navigator.pop(context),
               child: Container(
-                width: 38,
-                height: 38,
+                width: 36,
+                height: 36,
                 decoration: BoxDecoration(
-                  color: AppTheme.kOnGradient.withAlpha(20),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: AppTheme.kOnGradient.withAlpha(32),
-                  ),
+                  color: AppTheme.darkSurfaceLow,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: AppTheme.darkOutlineVariant),
                 ),
                 child: const Icon(
                   Icons.arrow_back_ios_new_rounded,
-                  color: AppTheme.kOnGradient,
-                  size: 18,
+                  color: AppTheme.darkOnSurface,
+                  size: 16,
                 ),
               ),
             ),
@@ -139,55 +123,41 @@ class _VideoPlayerViewState extends State<VideoPlayerView> {
           children: [
             Text(
               widget.file.displayTitle,
-              style: const TextStyle(
-                color: AppTheme.kOnGradient,
-                fontSize: 14.5,
-                fontWeight: FontWeight.w700,
-              ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-            ),
-            if (widget.file.displayAuthor != 'Unknown Author')
-              Text(
-                widget.file.displayAuthor,
-                style: TextStyle(
-                  color: AppTheme.kOnGradient.withAlpha(150),
-                  fontSize: 11.5,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              style: AppTheme.titleStyle(
+                context,
+                size: 14.5,
+                color: AppTheme.darkOnSurface,
               ),
+            ),
+            Text(
+              '${widget.file.extension.toUpperCase()} • ${widget.file.formattedSize}',
+              style: AppTheme.monoStyle(
+                context,
+                size: 11,
+                color: AppTheme.darkOnSurfaceVariant,
+              ),
+            ),
           ],
         ),
         actions: [
           Container(
-            margin: const EdgeInsets.only(right: 14),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            margin: const EdgeInsets.only(right: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
             decoration: BoxDecoration(
-              color: accent.withAlpha(34),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: accent.withAlpha(110)),
+              color: AppTheme.darkPrimaryContainer,
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(color: AppTheme.vermilion.withAlpha(110)),
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  isVideo
-                      ? Icons.videocam_rounded
-                      : Icons.audiotrack_rounded,
-                  color: accent,
-                  size: 14,
-                ),
-                const SizedBox(width: 5),
-                Text(
-                  widget.file.extension.toUpperCase(),
-                  style: TextStyle(
-                    color: accent,
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ],
+            child: Text(
+              widget.file.isVideo ? 'VIDEO' : 'AUDIO',
+              style: AppTheme.monoStyle(
+                context,
+                size: 10,
+                weight: FontWeight.w700,
+                color: AppTheme.vermilionSoftDark,
+              ),
             ),
           ),
         ],
@@ -199,39 +169,30 @@ class _VideoPlayerViewState extends State<VideoPlayerView> {
   Widget _buildBody() {
     if (_hasError) {
       return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 28),
+        padding: const EdgeInsets.symmetric(horizontal: 24),
         child: Container(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: AppTheme.kSurface,
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: AppTheme.kErrorRed.withAlpha(90)),
+            color: AppTheme.darkSurfaceLow,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppTheme.kErrorRed.withAlpha(120)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppTheme.kErrorRed.withAlpha(30),
-                ),
-                child: const Icon(
-                  Icons.error_outline_rounded,
-                  color: AppTheme.kErrorRed,
-                  size: 30,
-                ),
+              const Icon(
+                Icons.error_outline_rounded,
+                color: AppTheme.kErrorRed,
+                size: 32,
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 12),
               Text(
                 _errorMessage,
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: AppTheme.kOnGradient.withAlpha(210),
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  height: 1.4,
+                style: AppTheme.bodyStyle(
+                  context,
+                  size: 13.5,
+                  color: AppTheme.darkOnSurface,
                 ),
               ),
             ],
@@ -244,32 +205,21 @@ class _VideoPlayerViewState extends State<VideoPlayerView> {
       return Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: AppTheme.neonCyan.withAlpha(22),
-              border: Border.all(color: AppTheme.neonCyan.withAlpha(80)),
-            ),
-            child: const Center(
-              child: SizedBox(
-                width: 28,
-                height: 28,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.8,
-                  valueColor: AlwaysStoppedAnimation(AppTheme.neonCyan),
-                ),
-              ),
+          const SizedBox(
+            width: 28,
+            height: 28,
+            child: CircularProgressIndicator(
+              strokeWidth: 2.5,
+              valueColor: AlwaysStoppedAnimation(AppTheme.vermilion),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           Text(
-            'Preparing player…',
-            style: TextStyle(
-              color: AppTheme.kOnGradient.withAlpha(165),
-              fontSize: 13.5,
-              fontWeight: FontWeight.w600,
+            'INITIALIZING PLAYBACK...',
+            style: AppTheme.monoStyle(
+              context,
+              size: 11,
+              color: AppTheme.darkOnSurfaceVariant,
             ),
           ),
         ],
@@ -286,108 +236,68 @@ class _VideoPlayerViewState extends State<VideoPlayerView> {
       );
     }
 
-    return _buildAudioShowcase();
-  }
-
-  Widget _buildAudioShowcase() {
     final thumbUrl = widget.file.metadata?.thumbnailUrl;
-
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        // Ambient blurred backdrop
-        if (thumbUrl != null && thumbUrl.isNotEmpty)
-          ImageFiltered(
-            imageFilter: ImageFilter.blur(sigmaX: 40, sigmaY: 40),
-            child: Opacity(
-              opacity: 0.28,
-              child: Image.network(
-                thumbUrl,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            width: 220,
+            height: 220,
+            decoration: BoxDecoration(
+              color: AppTheme.darkSurfaceLow,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: AppTheme.darkOutlineVariant, width: 1),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(19),
+              child: thumbUrl != null && thumbUrl.isNotEmpty
+                  ? Image.network(
+                      thumbUrl,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => const Center(
+                        child: MunDownLogoMark(size: 80, showContainer: false),
+                      ),
+                    )
+                  : const Center(
+                      child: MunDownLogoMark(size: 80, showContainer: false),
+                    ),
+            ),
+          ),
+          const SizedBox(height: 24),
+          Text(
+            widget.file.displayTitle,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: AppTheme.displayStyle(
+              context,
+              size: 19,
+              color: AppTheme.darkOnSurface,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            '${widget.file.displayAuthor} • ${widget.file.formattedSize}',
+            style: AppTheme.monoStyle(
+              context,
+              size: 11.5,
+              color: AppTheme.darkOnSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 26),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: SizedBox(
+              height: 110,
+              child: Video(
+                controller: _controller!,
+                controls: AdaptiveVideoControls,
               ),
             ),
           ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // Glowing cover art card
-              Container(
-                width: 210,
-                height: 210,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(28),
-                  gradient: AppTheme.brandGradient,
-                  border: Border.all(
-                    color: AppTheme.neonCyan.withAlpha(110),
-                    width: 1.4,
-                  ),
-                  boxShadow: AppTheme.neonGlow(
-                    AppTheme.neonCyan,
-                    intensity: 1.1,
-                  ),
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(26.5),
-                  child: thumbUrl != null && thumbUrl.isNotEmpty
-                      ? Image.network(
-                          thumbUrl,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => _audioArtFallback(),
-                        )
-                      : _audioArtFallback(),
-                ),
-              ),
-              const SizedBox(height: 24),
-              Text(
-                widget.file.displayTitle,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppTheme.kOnGradient,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                '${widget.file.displayAuthor} • ${widget.file.formattedSize}',
-                style: TextStyle(
-                  color: AppTheme.kOnGradient.withAlpha(155),
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              const SizedBox(height: 26),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(18),
-                child: SizedBox(
-                  height: 110,
-                  child: Video(
-                    controller: _controller!,
-                    controls: AdaptiveVideoControls,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _audioArtFallback() {
-    return Container(
-      decoration: const BoxDecoration(gradient: AppTheme.brandGradient),
-      child: const Center(
-        child: Icon(
-          Icons.graphic_eq_rounded,
-          color: AppTheme.kOnGradient,
-          size: 74,
-        ),
+        ],
       ),
     );
   }

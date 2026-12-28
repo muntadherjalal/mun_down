@@ -3,8 +3,8 @@ import 'package:flutter/services.dart';
 
 import '../../../../core/themes/app_theme.dart';
 
-/// Visual 3-card interactive Theme selector (Dark / Light / System)
-/// with live mini UI previews and instant one-tap switching.
+/// 3-card architectural Theme Selector faithfully matching Stitch `Settings.html`
+/// (Dark / Light / System mini previews with Vermilion accent dot and 2px active frame).
 class ThemeModePicker extends StatelessWidget {
   final ThemeMode currentMode;
   final ValueChanged<ThemeMode> onChanged;
@@ -20,11 +20,10 @@ class ThemeModePicker extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: _ThemePreviewCard(
+          child: _ThemeCard(
             label: 'Dark',
-            icon: Icons.dark_mode_rounded,
             mode: ThemeMode.dark,
-            isSelected: currentMode == ThemeMode.dark,
+            selected: currentMode == ThemeMode.dark,
             onTap: () {
               HapticFeedback.selectionClick();
               onChanged(ThemeMode.dark);
@@ -33,11 +32,10 @@ class ThemeModePicker extends StatelessWidget {
         ),
         const SizedBox(width: 10),
         Expanded(
-          child: _ThemePreviewCard(
+          child: _ThemeCard(
             label: 'Light',
-            icon: Icons.light_mode_rounded,
             mode: ThemeMode.light,
-            isSelected: currentMode == ThemeMode.light,
+            selected: currentMode == ThemeMode.light,
             onTap: () {
               HapticFeedback.selectionClick();
               onChanged(ThemeMode.light);
@@ -46,11 +44,10 @@ class ThemeModePicker extends StatelessWidget {
         ),
         const SizedBox(width: 10),
         Expanded(
-          child: _ThemePreviewCard(
+          child: _ThemeCard(
             label: 'System',
-            icon: Icons.phone_android_rounded,
             mode: ThemeMode.system,
-            isSelected: currentMode == ThemeMode.system,
+            selected: currentMode == ThemeMode.system,
             onTap: () {
               HapticFeedback.selectionClick();
               onChanged(ThemeMode.system);
@@ -62,85 +59,57 @@ class ThemeModePicker extends StatelessWidget {
   }
 }
 
-class _ThemePreviewCard extends StatelessWidget {
+class _ThemeCard extends StatelessWidget {
   final String label;
-  final IconData icon;
   final ThemeMode mode;
-  final bool isSelected;
+  final bool selected;
   final VoidCallback onTap;
 
-  const _ThemePreviewCard({
+  const _ThemeCard({
     required this.label,
-    required this.icon,
     required this.mode,
-    required this.isSelected,
+    required this.selected,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final cyan = AppTheme.accentCyan(context);
-    final isDark = AppTheme.isDark(context);
+    final primary = AppTheme.primary(context);
 
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
-        padding: const EdgeInsets.all(10),
+        duration: const Duration(milliseconds: 110),
+        padding: const EdgeInsets.all(9),
         decoration: BoxDecoration(
-          color: isSelected
-              ? cyan.withAlpha(isDark ? 28 : 20)
-              : AppTheme.surface(context),
-          borderRadius: BorderRadius.circular(16),
+          color: AppTheme.surfaceLow(context),
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: isSelected ? cyan : AppTheme.glassBorder(context),
-            width: isSelected ? 1.6 : 1,
+            color: selected ? primary : AppTheme.hairline(context),
+            width: selected ? 2.0 : 1.0,
           ),
-          boxShadow: isSelected
-              ? AppTheme.cardShadow(
-                  context,
-                  accentGlow: AppTheme.neonCyan,
-                  glowAlpha: 0.16,
-                )
-              : null,
         ),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Mini UI preview window
             SizedBox(
-              height: 46,
+              height: 54,
               width: double.infinity,
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: _buildMiniPreview(),
+                borderRadius: BorderRadius.circular(6),
+                child: _buildPreview(),
               ),
             ),
-            const SizedBox(height: 9),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  isSelected ? Icons.check_circle_rounded : icon,
-                  size: 14,
-                  color: isSelected ? cyan : AppTheme.dimText(context),
-                ),
-                const SizedBox(width: 4),
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: isSelected
-                          ? AppTheme.onSurface(context)
-                          : AppTheme.dimText(context),
-                      fontSize: 12,
-                      fontWeight:
-                          isSelected ? FontWeight.w700 : FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ],
+            const SizedBox(height: 8),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTheme.titleStyle(
+                context,
+                size: 12.5,
+                weight: FontWeight.w600,
+              ),
             ),
           ],
         ),
@@ -148,56 +117,77 @@ class _ThemePreviewCard extends StatelessWidget {
     );
   }
 
-  Widget _buildMiniPreview() {
+  Widget _buildPreview() {
     if (mode == ThemeMode.system) {
-      return Row(
+      return const Row(
         children: [
-          Expanded(child: _MiniThemeHalf(dark: true)),
-          Expanded(child: _MiniThemeHalf(dark: false)),
+          Expanded(child: _MiniStudioPane(dark: true, split: true)),
+          Expanded(child: _MiniStudioPane(dark: false, split: true)),
         ],
       );
     }
-    return _MiniThemeHalf(dark: mode == ThemeMode.dark);
+    return _MiniStudioPane(dark: mode == ThemeMode.dark, split: false);
   }
 }
 
-class _MiniThemeHalf extends StatelessWidget {
+class _MiniStudioPane extends StatelessWidget {
   final bool dark;
+  final bool split;
 
-  const _MiniThemeHalf({required this.dark});
+  const _MiniStudioPane({required this.dark, required this.split});
 
   @override
   Widget build(BuildContext context) {
-    final bg = dark ? AppTheme.kDeepBg : AppTheme.lightTheme.scaffoldBackgroundColor;
-    final card = dark ? AppTheme.kElevatedSurface : AppTheme.lightTheme.colorScheme.surface;
-    final bar = dark ? AppTheme.neonCyan : AppTheme.neonPurple;
+    final bg = dark ? AppTheme.darkBg : AppTheme.lightBg;
+    final topBar =
+        dark ? AppTheme.darkSurfaceHighest : AppTheme.lightSurfaceHighest;
+    final block = dark ? AppTheme.darkSurface : AppTheme.lightSurface;
+    final border =
+        dark ? AppTheme.darkOutlineVariant : AppTheme.lightOutlineVariant;
 
     return Container(
-      color: bg,
       padding: const EdgeInsets.all(6),
+      decoration: BoxDecoration(
+        color: bg,
+        border: split ? null : Border.all(color: border, width: 1),
+        borderRadius: split ? null : BorderRadius.circular(6),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Container(
             height: 5,
-            width: 24,
+            width: split ? 16 : 30,
             decoration: BoxDecoration(
-              color: bar,
-              borderRadius: BorderRadius.circular(3),
+              color: topBar,
+              borderRadius: BorderRadius.circular(999),
             ),
           ),
-          Container(
-            height: 16,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: card,
-              borderRadius: BorderRadius.circular(5),
-              border: Border.all(
-                color: bar.withAlpha(80),
-                width: 0.7,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Container(
+                  height: 11,
+                  decoration: BoxDecoration(
+                    color: split && dark ? AppTheme.vermilion : block,
+                    borderRadius: BorderRadius.circular(3),
+                  ),
+                ),
               ),
-            ),
+              if (!split) ...[
+                const SizedBox(width: 8),
+                Container(
+                  width: 11,
+                  height: 11,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppTheme.vermilion,
+                  ),
+                ),
+              ],
+            ],
           ),
         ],
       ),

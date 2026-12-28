@@ -1,310 +1,431 @@
 import 'package:flutter/material.dart';
 
+/// **MunDown Studio Design System**
+///
+/// Industrial-editorial studio language engineered from Stitch `DESIGN.md`:
+/// - **Dark Obsidian** (`#0C0D10`) and **Light Studio Paper** (`#F6F6F3`)
+/// - Tonal surface stepping (`surfaceLow` -> `surface` -> `surfaceHigh`)
+///   with razor-sharp 1px hairline borders (`outlineVariant`)
+/// - Three-role typography: `WixMadeforDisplay`, `InstrumentSans`, `RedHatMono`
+/// - Single signature kinetic accent: **Electric Vermilion** (`#FF4D26`)
 class AppTheme {
   AppTheme._();
 
-  // ── Core Brand & Semantic Palette ─────────────────────────
-  static const Color neonCyan = Color(0xFF00E5DF);
-  static const Color neonPurple = Color(0xFF7C5CFF);
-  static const Color neonMagenta = Color(0xFFC850C0);
+  // ── Font Families (bundled offline in assets/fonts/) ──────
+  static const String displayFont = 'WixMadeforDisplay';
+  static const String bodyFont = 'InstrumentSans';
+  static const String monoFont = 'RedHatMono';
 
-  // Backward-compatible aliases
-  static const Color kNeonCyan = neonCyan;
-  static const Color kNeonPurple = neonPurple;
-  static const Color kDeepBg = Color(0xFF0B0C15);
-  static const Color kSurface = Color(0xFF141625);
-  static const Color kElevatedSurface = Color(0xFF1B1E32);
-  static const Color kErrorRed = Color(0xFFFF5C72);
-  static const Color kSuccessGreen = Color(0xFF2CE59B);
-  static const Color kWarningAmber = Color(0xFFFFB020);
-  static const Color kTextDim = Color(0xA6E6E9F5);
-  static const Color kGlassWhite = Color(0x16FFFFFF);
+  // ── Signature Brand & Semantic Palette ────────────────────
+  static const Color vermilion = Color(0xFFFF4D26);
+  static const Color vermilionLightMode = Color(0xFFD93814);
+  static const Color vermilionSoftDark = Color(0xFFFF8A70);
+
+  // Dark Obsidian Surface Steps
+  static const Color darkBg = Color(0xFF0C0D10);
+  static const Color darkSurfaceLowest = Color(0xFF08090B);
+  static const Color darkSurfaceLow = Color(0xFF121419);
+  static const Color darkSurface = Color(0xFF181B22);
+  static const Color darkSurfaceHigh = Color(0xFF20242D);
+  static const Color darkSurfaceHighest = Color(0xFF2A2F3A);
+  static const Color darkOnSurface = Color(0xFFF2F3F5);
+  static const Color darkOnSurfaceVariant = Color(0xFF9CA3AF);
+  static const Color darkOutline = Color(0xFF6B7280);
+  static const Color darkOutlineVariant = Color(0xFF262A34);
+  static const Color darkPrimaryContainer = Color(0xFF2B140E);
+
+  // Light Studio Paper Surface Steps
+  static const Color lightBg = Color(0xFFF6F6F3);
+  static const Color lightSurfaceLowest = Color(0xFFFFFFFF);
+  static const Color lightSurfaceLow = Color(0xFFF0F0EC);
+  static const Color lightSurface = Color(0xFFE8E8E3);
+  static const Color lightSurfaceHigh = Color(0xFFDFDFD9);
+  static const Color lightSurfaceHighest = Color(0xFFD4D4CD);
+  static const Color lightOnSurface = Color(0xFF121419);
+  static const Color lightOnSurfaceVariant = Color(0xFF525866);
+  static const Color lightOutline = Color(0xFF737987);
+  static const Color lightOutlineVariant = Color(0xFFD4D4CD);
+  static const Color lightPrimaryContainer = Color(0xFFFFEDE9);
+  static const Color lightOnPrimaryContainer = Color(0xFF8C1900);
+
+  // Semantic Tokens
+  static const Color kSuccessGreen = Color(0xFF22C55E);
+  static const Color kSuccessDark = Color(0xFF16803C);
+  static const Color kWarningAmber = Color(0xFFF59E0B);
+  static const Color kWarningDark = Color(0xFFB45309);
+  static const Color kErrorRed = Color(0xFFEF4444);
+  static const Color kErrorDark = Color(0xFFDC2626);
   static const Color kOnGradient = Colors.white;
-  static const Color kPlayerBg = Color(0xFF06070C);
+  static const Color kPlayerBg = Color(0xFF08090B);
 
-  // Light-mode legible accents
-  static const Color _lightCyanAccent = Color(0xFF009B96);
-  static const Color _lightPurpleAccent = Color(0xFF6344E8);
-
-  // Platform shortcut brand tokens
-  static const Color kBrandYouTube = Color(0xFFFF3B5C);
+  // Platform Brand Accents (subtle dot/icon markers)
+  static const Color kBrandYouTube = Color(0xFFFF2E4C);
   static const Color kBrandInstagram = Color(0xFFE1306C);
-  static const Color kBrandSoundCloud = Color(0xFFFF6A00);
-  static const Color kBrandTikTokCyan = Color(0xFF25F4EE);
+  static const Color kBrandSoundCloud = Color(0xFFFF5500);
+  static const Color kBrandTikTok = Color(0xFF25F4EE);
 
-  // Light palette internals
-  static const Color _lightBg = Color(0xFFF2F4FA);
-  static const Color _lightSurface = Color(0xFFFFFFFF);
-  static const Color _lightElevated = Color(0xFFF7F8FD);
-  static const Color _lightOnSurface = Color(0xFF121426);
-  static const Color _darkOnSurface = Color(0xFFF1F3FA);
+  // Backward-compatible aliases (mapped to the new unified identity)
+  static const Color neonCyan = vermilion;
+  static const Color neonPurple = vermilion;
+  static const Color kNeonCyan = vermilion;
+  static const Color kNeonPurple = vermilion;
+  static const Color kDeepBg = darkBg;
+  static const Color kSurface = darkSurface;
+  static const Color kElevatedSurface = darkSurfaceHigh;
+  static const Color kTextDim = darkOnSurfaceVariant;
+  static const Color kGlassWhite = Color(0x14FFFFFF);
 
-  // ── Gradients ─────────────────────────────────────────────
   static const LinearGradient brandGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [neonPurple, neonCyan],
+    colors: [vermilion, Color(0xFFFF6A3D)],
   );
 
-  static const LinearGradient vibrantGradient = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [neonPurple, Color(0xFF4F8BFF), neonCyan],
-  );
-
-  // ── Theme-Aware Helpers ───────────────────────────────────
+  // ── Theme-Aware Color Helpers ─────────────────────────────
   static bool isDark(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark;
+
+  static Color primary(BuildContext context) =>
+      isDark(context) ? vermilion : vermilionLightMode;
+
+  static Color onPrimary(BuildContext context) =>
+      isDark(context) ? darkBg : Colors.white;
+
+  static Color primaryContainer(BuildContext context) =>
+      isDark(context) ? darkPrimaryContainer : lightPrimaryContainer;
+
+  static Color onPrimaryContainer(BuildContext context) =>
+      isDark(context) ? vermilionSoftDark : lightOnPrimaryContainer;
 
   static Color background(BuildContext context) =>
       Theme.of(context).scaffoldBackgroundColor;
 
-  static Color surface(BuildContext context) =>
-      Theme.of(context).colorScheme.surface;
+  static Color surfaceLowest(BuildContext context) =>
+      isDark(context) ? darkSurfaceLowest : lightSurfaceLowest;
 
-  static Color elevatedSurface(BuildContext context) =>
-      isDark(context) ? kElevatedSurface : _lightElevated;
+  static Color surfaceLow(BuildContext context) =>
+      isDark(context) ? darkSurfaceLow : lightSurfaceLowest;
+
+  static Color surface(BuildContext context) =>
+      isDark(context) ? darkSurface : lightSurfaceLowest;
+
+  static Color surfaceHigh(BuildContext context) =>
+      isDark(context) ? darkSurfaceHigh : lightSurfaceLow;
+
+  static Color surfaceHighest(BuildContext context) =>
+      isDark(context) ? darkSurfaceHighest : lightSurface;
+
+  static Color elevatedSurface(BuildContext context) => surfaceHigh(context);
 
   static Color onSurface(BuildContext context) =>
-      Theme.of(context).colorScheme.onSurface;
+      isDark(context) ? darkOnSurface : lightOnSurface;
 
-  static Color dimText(BuildContext context) => isDark(context)
-      ? _darkOnSurface.withAlpha(155)
-      : _lightOnSurface.withAlpha(145);
+  static Color dimText(BuildContext context) =>
+      isDark(context) ? darkOnSurfaceVariant : lightOnSurfaceVariant;
 
-  static Color mutedText(BuildContext context) => isDark(context)
-      ? _darkOnSurface.withAlpha(105)
-      : _lightOnSurface.withAlpha(105);
+  static Color mutedText(BuildContext context) =>
+      isDark(context) ? darkOutline : lightOutline;
 
-  static Color glass(BuildContext context) => isDark(context)
-      ? const Color(0xCC16192B)
-      : const Color(0xE6FFFFFF);
+  static Color hairline(BuildContext context) =>
+      isDark(context) ? darkOutlineVariant : lightOutlineVariant;
 
-  static Color glassTint(BuildContext context) => isDark(context)
-      ? Colors.white.withAlpha(14)
-      : _lightOnSurface.withAlpha(10);
+  static Color glass(BuildContext context) => surfaceLow(context);
 
-  static Color glassBorder(BuildContext context) => isDark(context)
-      ? Colors.white.withAlpha(24)
-      : _lightOnSurface.withAlpha(20);
+  static Color glassTint(BuildContext context) => surfaceHigh(context);
 
-  static Color divider(BuildContext context) => isDark(context)
-      ? Colors.white.withAlpha(18)
-      : _lightOnSurface.withAlpha(18);
+  static Color glassBorder(BuildContext context) => hairline(context);
+
+  static Color divider(BuildContext context) => hairline(context);
 
   static Color disabled(BuildContext context) =>
-      onSurface(context).withAlpha(90);
+      onSurface(context).withAlpha(88);
 
-  /// High-contrast cyan accent adapted for light & dark mode text/icons.
-  static Color accentCyan(BuildContext context) =>
-      isDark(context) ? neonCyan : _lightCyanAccent;
+  static Color success(BuildContext context) =>
+      isDark(context) ? kSuccessGreen : kSuccessDark;
 
-  /// High-contrast purple accent adapted for light & dark mode text/icons.
-  static Color accentPurple(BuildContext context) =>
-      isDark(context) ? neonPurple : _lightPurpleAccent;
+  static Color warning(BuildContext context) =>
+      isDark(context) ? kWarningAmber : kWarningDark;
 
-  /// Soft elevation shadow tuned for Cyber Glass surfaces.
+  static Color error(BuildContext context) =>
+      isDark(context) ? kErrorRed : kErrorDark;
+
+  static Color accentCyan(BuildContext context) => primary(context);
+
+  static Color accentPurple(BuildContext context) => primary(context);
+
+  static List<BoxShadow> dockShadow(BuildContext context) => [
+        BoxShadow(
+          color: isDark(context)
+              ? Colors.black.withAlpha(140)
+              : const Color(0xFF121419).withAlpha(28),
+          blurRadius: 32,
+          offset: const Offset(0, 12),
+        ),
+      ];
+
   static List<BoxShadow> cardShadow(
     BuildContext context, {
     Color? accentGlow,
-    double glowAlpha = 0.14,
+    double glowAlpha = 0.0,
   }) {
-    final dark = isDark(context);
+    if (isDark(context)) return const [];
     return [
       BoxShadow(
-        color: dark
-            ? Colors.black.withAlpha(90)
-            : const Color(0xFF1A1F3C).withAlpha(18),
-        blurRadius: dark ? 22 : 18,
-        offset: const Offset(0, 8),
+        color: const Color(0xFF121419).withAlpha(12),
+        blurRadius: 12,
+        offset: const Offset(0, 4),
       ),
-      if (accentGlow != null)
+    ];
+  }
+
+  static List<BoxShadow> neonGlow(Color color, {double intensity = 1.0}) => [
         BoxShadow(
-          color: accentGlow.withAlpha((255 * (dark ? glowAlpha : glowAlpha * 0.65)).round()),
-          blurRadius: 24,
-          spreadRadius: -4,
+          color: color.withAlpha((55 * intensity).clamp(0, 255).round()),
+          blurRadius: 18 * intensity,
           offset: const Offset(0, 6),
         ),
-    ];
-  }
+      ];
 
-  /// Luminous neon button/element glow.
-  static List<BoxShadow> neonGlow(Color color, {double intensity = 1.0}) {
-    return [
-      BoxShadow(
-        color: color.withAlpha((90 * intensity).clamp(0, 255).round()),
-        blurRadius: 18 * intensity,
-        spreadRadius: -2,
-        offset: const Offset(0, 6),
-      ),
-    ];
-  }
+  // ── Typography Helpers ────────────────────────────────────
+  static TextStyle displayStyle(
+    BuildContext context, {
+    double size = 28,
+    FontWeight weight = FontWeight.w700,
+    Color? color,
+    double letterSpacing = -0.75,
+    double height = 1.12,
+  }) =>
+      TextStyle(
+        fontFamily: displayFont,
+        fontSize: size,
+        fontWeight: weight,
+        color: color ?? onSurface(context),
+        letterSpacing: letterSpacing,
+        height: height,
+      );
 
-  // ── Dark Theme ────────────────────────────────────────────
+  static TextStyle titleStyle(
+    BuildContext context, {
+    double size = 16,
+    FontWeight weight = FontWeight.w600,
+    Color? color,
+    double letterSpacing = -0.15,
+  }) =>
+      TextStyle(
+        fontFamily: bodyFont,
+        fontSize: size,
+        fontWeight: weight,
+        color: color ?? onSurface(context),
+        letterSpacing: letterSpacing,
+      );
+
+  static TextStyle bodyStyle(
+    BuildContext context, {
+    double size = 14,
+    FontWeight weight = FontWeight.w400,
+    Color? color,
+    double height = 1.4,
+  }) =>
+      TextStyle(
+        fontFamily: bodyFont,
+        fontSize: size,
+        fontWeight: weight,
+        color: color ?? onSurface(context),
+        height: height,
+      );
+
+  static TextStyle monoStyle(
+    BuildContext context, {
+    double size = 12,
+    FontWeight weight = FontWeight.w500,
+    Color? color,
+    double letterSpacing = 0.3,
+  }) =>
+      TextStyle(
+        fontFamily: monoFont,
+        fontSize: size,
+        fontWeight: weight,
+        color: color ?? dimText(context),
+        letterSpacing: letterSpacing,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      );
+
+  // ── Dark Obsidian Theme ───────────────────────────────────
   static ThemeData get darkTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
+      fontFamily: bodyFont,
       colorScheme: const ColorScheme.dark(
-        primary: neonPurple,
-        secondary: neonCyan,
-        tertiary: neonMagenta,
-        surface: kSurface,
+        primary: vermilion,
+        onPrimary: darkBg,
+        primaryContainer: darkPrimaryContainer,
+        onPrimaryContainer: vermilionSoftDark,
+        secondary: Color(0xFFE2E4E9),
+        onSecondary: darkBg,
+        secondaryContainer: Color(0xFF242832),
+        onSecondaryContainer: Color(0xFFE2E4E9),
+        surface: darkSurface,
+        onSurface: darkOnSurface,
+        onSurfaceVariant: darkOnSurfaceVariant,
+        outline: darkOutline,
+        outlineVariant: darkOutlineVariant,
         error: kErrorRed,
-        onPrimary: kOnGradient,
-        onSecondary: kDeepBg,
-        onSurface: _darkOnSurface,
+        onError: Colors.white,
       ),
-      scaffoldBackgroundColor: kDeepBg,
-      splashFactory: InkSparkle.splashFactory,
+      scaffoldBackgroundColor: darkBg,
+      dividerColor: darkOutlineVariant,
       appBarTheme: const AppBarTheme(
         backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
         titleTextStyle: TextStyle(
-          color: _darkOnSurface,
-          fontSize: 19,
+          fontFamily: displayFont,
+          color: darkOnSurface,
+          fontSize: 20,
           fontWeight: FontWeight.w700,
-          letterSpacing: -0.2,
+          letterSpacing: -0.35,
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: neonPurple,
-          foregroundColor: kOnGradient,
+          backgroundColor: vermilion,
+          foregroundColor: darkBg,
           elevation: 0,
+          textStyle: const TextStyle(
+            fontFamily: bodyFont,
+            fontWeight: FontWeight.w700,
+            fontSize: 14,
+          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: kSurface,
+        fillColor: darkSurfaceLow,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: Colors.white.withAlpha(20)),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: darkOutlineVariant),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: Colors.white.withAlpha(20)),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: darkOutlineVariant),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: neonCyan, width: 1.4),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: vermilion, width: 1.4),
         ),
-        hintStyle: TextStyle(color: _darkOnSurface.withAlpha(115)),
-      ),
-      cardTheme: CardThemeData(
-        color: kSurface,
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: Colors.white.withAlpha(20)),
-        ),
+        hintStyle: const TextStyle(color: darkOnSurfaceVariant),
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: kElevatedSurface,
+        backgroundColor: darkSurfaceHigh,
         behavior: SnackBarBehavior.floating,
         elevation: 8,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
-          side: BorderSide(color: neonCyan.withAlpha(55)),
+          side: const BorderSide(color: darkOutlineVariant),
         ),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: kSurface,
-        elevation: 12,
+        backgroundColor: darkSurfaceLow,
+        elevation: 16,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-          side: BorderSide(color: Colors.white.withAlpha(24)),
+          borderRadius: BorderRadius.circular(20),
+          side: const BorderSide(color: darkOutlineVariant),
         ),
       ),
     );
   }
 
-  // ── Light Theme ───────────────────────────────────────────
+  // ── Light Studio Paper Theme ──────────────────────────────
   static ThemeData get lightTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
+      fontFamily: bodyFont,
       colorScheme: const ColorScheme.light(
-        primary: _lightPurpleAccent,
-        secondary: _lightCyanAccent,
-        tertiary: neonMagenta,
-        surface: _lightSurface,
-        error: kErrorRed,
-        onPrimary: kOnGradient,
-        onSecondary: kOnGradient,
-        onSurface: _lightOnSurface,
+        primary: vermilionLightMode,
+        onPrimary: Colors.white,
+        primaryContainer: lightPrimaryContainer,
+        onPrimaryContainer: lightOnPrimaryContainer,
+        secondary: Color(0xFF181B22),
+        onSecondary: Colors.white,
+        secondaryContainer: Color(0xFFEAEAE6),
+        onSecondaryContainer: Color(0xFF181B22),
+        surface: lightSurfaceLowest,
+        onSurface: lightOnSurface,
+        onSurfaceVariant: lightOnSurfaceVariant,
+        outline: lightOutline,
+        outlineVariant: lightOutlineVariant,
+        error: kErrorDark,
+        onError: Colors.white,
       ),
-      scaffoldBackgroundColor: _lightBg,
-      splashFactory: InkSparkle.splashFactory,
+      scaffoldBackgroundColor: lightBg,
+      dividerColor: lightOutlineVariant,
       appBarTheme: const AppBarTheme(
         backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
         titleTextStyle: TextStyle(
-          color: _lightOnSurface,
-          fontSize: 19,
+          fontFamily: displayFont,
+          color: lightOnSurface,
+          fontSize: 20,
           fontWeight: FontWeight.w700,
-          letterSpacing: -0.2,
+          letterSpacing: -0.35,
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: _lightPurpleAccent,
-          foregroundColor: kOnGradient,
+          backgroundColor: vermilionLightMode,
+          foregroundColor: Colors.white,
           elevation: 0,
+          textStyle: const TextStyle(
+            fontFamily: bodyFont,
+            fontWeight: FontWeight.w700,
+            fontSize: 14,
+          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: _lightSurface,
+        fillColor: lightSurfaceLowest,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: _lightOnSurface.withAlpha(22)),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: lightOutlineVariant),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: _lightOnSurface.withAlpha(22)),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: lightOutlineVariant),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: _lightCyanAccent, width: 1.5),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: vermilionLightMode, width: 1.5),
         ),
-        hintStyle: TextStyle(color: _lightOnSurface.withAlpha(115)),
-      ),
-      cardTheme: CardThemeData(
-        color: _lightSurface,
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: _lightOnSurface.withAlpha(18)),
-        ),
+        hintStyle: const TextStyle(color: lightOnSurfaceVariant),
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: _lightSurface,
+        backgroundColor: lightOnSurface,
         behavior: SnackBarBehavior.floating,
         elevation: 6,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
-          side: BorderSide(color: _lightCyanAccent.withAlpha(70)),
         ),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: _lightSurface,
-        elevation: 10,
+        backgroundColor: lightSurfaceLowest,
+        elevation: 12,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-          side: BorderSide(color: _lightOnSurface.withAlpha(18)),
+          borderRadius: BorderRadius.circular(20),
+          side: const BorderSide(color: lightOutlineVariant),
         ),
       ),
     );

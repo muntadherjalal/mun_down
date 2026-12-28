@@ -1,48 +1,45 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/themes/app_theme.dart';
+
 class MetaChip extends StatelessWidget {
   final String text;
-  final Color color;
-  final bool outlined;
-  final IconData? icon;
+  final Color? color;
+  final bool filledPrimary;
 
   const MetaChip({
     super.key,
     required this.text,
-    required this.color,
-    this.outlined = false,
-    this.icon,
+    this.color,
+    this.filledPrimary = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    final bg = filledPrimary
+        ? AppTheme.primary(context)
+        : AppTheme.surface(context);
+    final fg = filledPrimary
+        ? AppTheme.onPrimary(context)
+        : (color ?? AppTheme.onSurface(context));
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
       decoration: BoxDecoration(
-        color: outlined ? color.withAlpha(10) : color.withAlpha(24),
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(
-          color: color.withAlpha(outlined ? 95 : 40),
-          width: 0.9,
-        ),
+        color: bg,
+        borderRadius: BorderRadius.circular(5),
+        border: filledPrimary
+            ? null
+            : Border.all(color: AppTheme.hairline(context), width: 1),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: 10, color: color),
-            const SizedBox(width: 3),
-          ],
-          Text(
-            text,
-            style: TextStyle(
-              color: color,
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.2,
-            ),
-          ),
-        ],
+      child: Text(
+        text,
+        style: AppTheme.monoStyle(
+          context,
+          size: 10.5,
+          weight: FontWeight.w600,
+          color: fg,
+        ),
       ),
     );
   }

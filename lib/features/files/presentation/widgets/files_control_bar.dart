@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../../core/themes/app_theme.dart';
 import '../pages/files_page.dart';
 
+/// Segmented filter tray + single square view-mode button matching Stitch
+/// `MediaLibraryVault.html`.
 class FilesControlBar extends StatelessWidget {
   final LibraryFilter currentFilter;
   final ValueChanged<LibraryFilter> onFilterChanged;
@@ -20,143 +23,115 @@ class FilesControlBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
       child: Row(
         children: [
-          Expanded(
+          Flexible(
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  _buildFilterChip(
-                    context,
-                    label: 'All',
-                    icon: Icons.apps_rounded,
-                    filter: LibraryFilter.all,
-                  ),
-                  const SizedBox(width: 8),
-                  _buildFilterChip(
-                    context,
-                    label: 'Video',
-                    icon: Icons.videocam_rounded,
-                    filter: LibraryFilter.video,
-                  ),
-                  const SizedBox(width: 8),
-                  _buildFilterChip(
-                    context,
-                    label: 'Audio',
-                    icon: Icons.audiotrack_rounded,
-                    filter: LibraryFilter.audio,
-                  ),
-                ],
+              child: Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: AppTheme.surfaceLow(context),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppTheme.hairline(context)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _FilterTab(
+                      label: 'All',
+                      selected: currentFilter == LibraryFilter.all,
+                      onTap: () => onFilterChanged(LibraryFilter.all),
+                    ),
+                    const SizedBox(width: 4),
+                    _FilterTab(
+                      label: 'Video',
+                      selected: currentFilter == LibraryFilter.video,
+                      onTap: () => onFilterChanged(LibraryFilter.video),
+                    ),
+                    const SizedBox(width: 4),
+                    _FilterTab(
+                      label: 'Audio',
+                      selected: currentFilter == LibraryFilter.audio,
+                      onTap: () => onFilterChanged(LibraryFilter.audio),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-          const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.all(3),
-            decoration: BoxDecoration(
-              color: AppTheme.surface(context),
-              borderRadius: BorderRadius.circular(11),
-              border: Border.all(color: AppTheme.glassBorder(context)),
-            ),
-            child: Row(
-              children: [
-                _buildViewModeButton(
-                  context,
-                  Icons.view_agenda_rounded,
-                  ViewMode.list,
+          const Spacer(),
+          const SizedBox(width: 10),
+          Material(
+            color: AppTheme.surfaceLow(context),
+            borderRadius: BorderRadius.circular(12),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: () {
+                HapticFeedback.selectionClick();
+                onViewModeChanged(
+                  viewMode == ViewMode.list ? ViewMode.grid : ViewMode.list,
+                );
+              },
+              child: Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppTheme.hairline(context)),
                 ),
-                _buildViewModeButton(
-                  context,
-                  Icons.grid_view_rounded,
-                  ViewMode.grid,
+                child: Icon(
+                  viewMode == ViewMode.list
+                      ? Icons.grid_view_rounded
+                      : Icons.view_agenda_outlined,
+                  size: 18,
+                  color: AppTheme.onSurface(context),
                 ),
-              ],
+              ),
             ),
           ),
         ],
       ),
     );
   }
+}
 
-  Widget _buildFilterChip(
-    BuildContext context, {
-    required String label,
-    required IconData icon,
-    required LibraryFilter filter,
-  }) {
-    final isSelected = currentFilter == filter;
-    final cyan = AppTheme.accentCyan(context);
-    final isDark = AppTheme.isDark(context);
+class _FilterTab extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
 
+  const _FilterTab({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () => onFilterChanged(filter),
+      onTap: () {
+        HapticFeedback.selectionClick();
+        onTap();
+      },
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+        duration: const Duration(milliseconds: 110),
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
         decoration: BoxDecoration(
-          gradient: isSelected
-              ? LinearGradient(
-                  colors: [
-                    AppTheme.neonPurple.withAlpha(isDark ? 65 : 28),
-                    AppTheme.neonCyan.withAlpha(isDark ? 48 : 24),
-                  ],
-                )
-              : null,
-          color: isSelected ? null : AppTheme.surface(context),
-          border: Border.all(
-            color: isSelected
-                ? cyan.withAlpha(140)
-                : AppTheme.glassBorder(context),
-            width: 1,
-          ),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              icon,
-              size: 14,
-              color: isSelected ? cyan : AppTheme.dimText(context),
-            ),
-            const SizedBox(width: 5),
-            Text(
-              label,
-              style: TextStyle(
-                color: isSelected ? cyan : AppTheme.dimText(context),
-                fontSize: 12.5,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildViewModeButton(
-    BuildContext context,
-    IconData icon,
-    ViewMode mode,
-  ) {
-    final isSelected = viewMode == mode;
-    final cyan = AppTheme.accentCyan(context);
-
-    return GestureDetector(
-      onTap: () => onViewModeChanged(mode),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.all(6),
-        decoration: BoxDecoration(
-          color: isSelected ? cyan.withAlpha(32) : Colors.transparent,
+          color: selected ? AppTheme.surfaceHighest(context) : Colors.transparent,
           borderRadius: BorderRadius.circular(8),
         ),
-        child: Icon(
-          icon,
-          size: 18,
-          color: isSelected ? cyan : AppTheme.dimText(context),
+        child: Text(
+          label,
+          style: AppTheme.titleStyle(
+            context,
+            size: 12.5,
+            weight: FontWeight.w600,
+            color: selected
+                ? AppTheme.onSurface(context)
+                : AppTheme.dimText(context),
+          ),
         ),
       ),
     );

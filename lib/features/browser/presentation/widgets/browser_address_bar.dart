@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/themes/app_theme.dart';
 
-/// Compact Cyber Glass address bar shown while browsing an active webpage.
+/// Tactile pill address bar shown when browsing a live site.
 class BrowserAddressBar extends StatelessWidget {
   final TextEditingController controller;
   final String currentUrl;
@@ -24,11 +24,11 @@ class BrowserAddressBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
       child: Row(
         children: [
           Material(
-            color: AppTheme.surface(context),
+            color: AppTheme.surfaceLow(context),
             borderRadius: BorderRadius.circular(12),
             child: InkWell(
               borderRadius: BorderRadius.circular(12),
@@ -38,12 +38,12 @@ class BrowserAddressBar extends StatelessWidget {
                 height: 40,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppTheme.glassBorder(context)),
+                  border: Border.all(color: AppTheme.hairline(context)),
                 ),
                 child: Icon(
-                  Icons.home_rounded,
+                  Icons.home_outlined,
                   size: 19,
-                  color: AppTheme.accentCyan(context),
+                  color: AppTheme.onSurface(context),
                 ),
               ),
             ),
@@ -53,34 +53,33 @@ class BrowserAddressBar extends StatelessWidget {
             child: Container(
               height: 40,
               decoration: BoxDecoration(
-                color: AppTheme.surface(context),
-                borderRadius: BorderRadius.circular(13),
+                color: AppTheme.surfaceLow(context),
+                borderRadius: BorderRadius.circular(999),
                 border: Border.all(
                   color: isLoading
-                      ? AppTheme.accentCyan(context).withAlpha(110)
-                      : AppTheme.glassBorder(context),
+                      ? AppTheme.primary(context)
+                      : AppTheme.hairline(context),
                 ),
               ),
               child: Row(
                 children: [
-                  const SizedBox(width: 11),
+                  const SizedBox(width: 12),
                   Icon(
-                    _isSecure
-                        ? Icons.lock_rounded
-                        : Icons.public_rounded,
-                    size: 15,
+                    _isSecure ? Icons.lock_rounded : Icons.public_rounded,
+                    size: 14,
                     color: _isSecure
-                        ? AppTheme.kSuccessGreen
+                        ? AppTheme.success(context)
                         : AppTheme.dimText(context),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: TextField(
                       controller: controller,
-                      style: TextStyle(
+                      style: AppTheme.monoStyle(
+                        context,
+                        size: 12.5,
                         color: AppTheme.onSurface(context),
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w500,
+                        letterSpacing: 0,
                       ),
                       decoration: InputDecoration(
                         isDense: true,
@@ -88,10 +87,11 @@ class BrowserAddressBar extends StatelessWidget {
                         border: InputBorder.none,
                         enabledBorder: InputBorder.none,
                         focusedBorder: InputBorder.none,
-                        hintText: 'Search or enter URL...',
-                        hintStyle: TextStyle(
+                        hintText: 'Paste URL or search web...',
+                        hintStyle: AppTheme.bodyStyle(
+                          context,
+                          size: 13.5,
                           color: AppTheme.dimText(context),
-                          fontSize: 13.5,
                         ),
                         contentPadding: const EdgeInsets.symmetric(vertical: 10),
                       ),

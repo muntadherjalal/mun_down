@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../../core/themes/app_theme.dart';
 import '../../../../core/widgets/glass_card.dart';
 
-/// Section header label with subtle uppercase tracking.
 class SettingsSectionLabel extends StatelessWidget {
   final String title;
 
@@ -12,21 +12,22 @@ class SettingsSectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(left: 6, bottom: 8, top: 6),
+      padding: const EdgeInsets.only(bottom: 8, top: 4),
       child: Text(
         title.toUpperCase(),
-        style: TextStyle(
-          color: AppTheme.accentCyan(context),
-          fontSize: 11,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 1.4,
+        style: AppTheme.titleStyle(
+          context,
+          size: 11.5,
+          weight: FontWeight.w700,
+          color: AppTheme.dimText(context),
+          letterSpacing: 1.1,
         ),
       ),
     );
   }
 }
 
-/// Grouped Cyber Glass container that inserts hairline dividers between rows.
+/// Architectural preference tray matching Stitch `Settings.html`.
 class SettingsGroupCard extends StatelessWidget {
   final List<Widget> children;
 
@@ -39,19 +40,13 @@ class SettingsGroupCard extends StatelessWidget {
       separated.add(children[i]);
       if (i != children.length - 1) {
         separated.add(
-          Divider(
-            height: 1,
-            indent: 62,
-            endIndent: 16,
-            color: AppTheme.divider(context),
-          ),
+          Divider(height: 1, color: AppTheme.hairline(context)),
         );
       }
     }
 
     return GlassCard(
-      borderRadius: 18,
-      elevated: true,
+      borderRadius: 16,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: separated,
@@ -60,20 +55,20 @@ class SettingsGroupCard extends StatelessWidget {
   }
 }
 
-/// Tappable settings row with tinted Cyber Glass icon badge.
+/// Clean preference action row matching Stitch `Settings.html`.
 class SettingsTileRow extends StatelessWidget {
-  final IconData icon;
+  final IconData? icon;
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final Color? iconAccent;
   final Widget? trailing;
   final VoidCallback onTap;
 
   const SettingsTileRow({
     super.key,
-    required this.icon,
+    this.icon,
     required this.title,
-    required this.subtitle,
+    this.subtitle,
     this.iconAccent,
     this.trailing,
     required this.onTap,
@@ -81,45 +76,46 @@ class SettingsTileRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = iconAccent ?? AppTheme.accentPurple(context);
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
           child: Row(
             children: [
-              _SettingsIconBadge(icon: icon, accent: accent),
-              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       title,
-                      style: TextStyle(
-                        color: AppTheme.onSurface(context),
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w600,
+                      style: AppTheme.bodyStyle(
+                        context,
+                        size: 14.5,
+                        weight: FontWeight.w500,
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      style: TextStyle(
-                        color: AppTheme.dimText(context),
-                        fontSize: 12,
+                    if (subtitle != null && subtitle!.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle!,
+                        style: AppTheme.bodyStyle(
+                          context,
+                          size: 12,
+                          color: AppTheme.dimText(context),
+                        ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),
+              const SizedBox(width: 12),
               trailing ??
                   Icon(
                     Icons.chevron_right_rounded,
-                    color: AppTheme.dimText(context).withAlpha(130),
-                    size: 20,
+                    color: AppTheme.dimText(context),
+                    size: 19,
                   ),
             ],
           ),
@@ -129,20 +125,20 @@ class SettingsTileRow extends StatelessWidget {
   }
 }
 
-/// Toggle switch settings row with tinted Cyber Glass icon badge.
+/// Tactile Vermilion hardware toggle row matching Stitch `Settings.html`.
 class SettingsSwitchRow extends StatelessWidget {
-  final IconData icon;
+  final IconData? icon;
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final Color? iconAccent;
   final bool value;
   final ValueChanged<bool> onChanged;
 
   const SettingsSwitchRow({
     super.key,
-    required this.icon,
+    this.icon,
     required this.title,
-    required this.subtitle,
+    this.subtitle,
     this.iconAccent,
     required this.value,
     required this.onChanged,
@@ -150,49 +146,50 @@ class SettingsSwitchRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = iconAccent ?? AppTheme.accentPurple(context);
-    final cyan = AppTheme.accentCyan(context);
-
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: () => onChanged(!value),
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onChanged(!value);
+        },
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Row(
             children: [
-              _SettingsIconBadge(icon: icon, accent: accent),
-              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       title,
-                      style: TextStyle(
-                        color: AppTheme.onSurface(context),
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w600,
+                      style: AppTheme.bodyStyle(
+                        context,
+                        size: 14.5,
+                        weight: FontWeight.w500,
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      style: TextStyle(
-                        color: AppTheme.dimText(context),
-                        fontSize: 12,
+                    if (subtitle != null && subtitle!.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle!,
+                        style: AppTheme.bodyStyle(
+                          context,
+                          size: 12,
+                          color: AppTheme.dimText(context),
+                        ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),
-              Switch(
+              const SizedBox(width: 12),
+              _StudioSwitch(
                 value: value,
-                onChanged: onChanged,
-                activeThumbColor: cyan,
-                activeTrackColor: cyan.withAlpha(75),
-                inactiveThumbColor: AppTheme.dimText(context),
-                inactiveTrackColor: AppTheme.glassTint(context),
+                onChanged: (next) {
+                  HapticFeedback.selectionClick();
+                  onChanged(next);
+                },
               ),
             ],
           ),
@@ -202,34 +199,48 @@ class SettingsSwitchRow extends StatelessWidget {
   }
 }
 
-class _SettingsIconBadge extends StatelessWidget {
-  final IconData icon;
-  final Color accent;
+/// Custom hardware-inspired pill toggle switch from Stitch `Settings.html`.
+class _StudioSwitch extends StatelessWidget {
+  final bool value;
+  final ValueChanged<bool> onChanged;
 
-  const _SettingsIconBadge({required this.icon, required this.accent});
+  const _StudioSwitch({required this.value, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {
-    final isDark = AppTheme.isDark(context);
-    return Container(
-      width: 36,
-      height: 36,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(11),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            accent.withAlpha(isDark ? 50 : 32),
-            accent.withAlpha(isDark ? 20 : 14),
-          ],
+    final primary = AppTheme.primary(context);
+
+    return GestureDetector(
+      onTap: () => onChanged(!value),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 110),
+        curve: Curves.easeOut,
+        width: 48,
+        height: 28,
+        padding: const EdgeInsets.all(2.5),
+        decoration: BoxDecoration(
+          color: value ? primary : AppTheme.surfaceHighest(context),
+          borderRadius: BorderRadius.circular(999),
+          border: value
+              ? null
+              : Border.all(color: AppTheme.hairline(context), width: 1),
         ),
-        border: Border.all(
-          color: accent.withAlpha(isDark ? 80 : 65),
-          width: 0.9,
+        child: AnimatedAlign(
+          duration: const Duration(milliseconds: 110),
+          curve: Curves.easeOut,
+          alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+          child: Container(
+            width: value ? 23 : 21,
+            height: value ? 23 : 21,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: value
+                  ? AppTheme.surfaceLowest(context)
+                  : AppTheme.dimText(context),
+            ),
+          ),
         ),
       ),
-      child: Icon(icon, color: accent, size: 19),
     );
   }
 }

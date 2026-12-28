@@ -20,38 +20,42 @@ class _DownloaderPageState extends State<DownloaderPage>
   @override
   bool get wantKeepAlive => true;
 
-  Widget _buildStatusBadge(BuildContext context, DownloaderState state) {
-    final (String label, Color color) = switch (state) {
-      DownloaderFetchingState() => ('Resolving', AppTheme.accentCyan(context)),
-      DownloaderProgressState() => ('Active', AppTheme.accentCyan(context)),
-      DownloaderPausedState() => ('Paused', AppTheme.kWarningAmber),
-      DownloaderCompletedState() => ('Complete', AppTheme.kSuccessGreen),
-      DownloaderFailedState() => ('Error', AppTheme.kErrorRed),
-      _ => ('Idle', AppTheme.dimText(context)),
+  Widget _buildStatusPill(BuildContext context, DownloaderState state) {
+    final (String label, Color dotColor) = switch (state) {
+      DownloaderFetchingState() => ('RESOLVING', AppTheme.primary(context)),
+      DownloaderProgressState() => (
+          '${(state.entity.progress * 100).round()}% ACTIVE',
+          AppTheme.primary(context),
+        ),
+      DownloaderPausedState() => ('PAUSED', AppTheme.warning(context)),
+      DownloaderCompletedState() => ('SAVED', AppTheme.success(context)),
+      DownloaderFailedState() => ('ERROR', AppTheme.error(context)),
+      _ => ('STANDBY', AppTheme.dimText(context)),
     };
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: color.withAlpha(24),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withAlpha(80)),
+        color: AppTheme.surfaceLow(context),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: AppTheme.hairline(context)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 6,
-            height: 6,
-            decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+            width: 7,
+            height: 7,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: dotColor),
           ),
           const SizedBox(width: 6),
           Text(
             label,
-            style: TextStyle(
-              color: color,
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
+            style: AppTheme.monoStyle(
+              context,
+              size: 10.5,
+              weight: FontWeight.w600,
+              color: AppTheme.dimText(context),
             ),
           ),
         ],
@@ -118,21 +122,19 @@ class _DownloaderPageState extends State<DownloaderPage>
     return Scaffold(
       body: AmbientBackground(
         child: SafeArea(
+          bottom: false,
           child: BlocBuilder<DownloaderBloc, DownloaderState>(
             builder: (context, state) {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   CyberPageHeader(
-                    icon: Icons.downloading_rounded,
                     title: 'Downloads',
-                    trailing: _buildStatusBadge(context, state),
+                    trailing: _buildStatusPill(context, state),
                   ),
                   Expanded(
                     child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 300),
-                      switchInCurve: Curves.easeOutCubic,
-                      switchOutCurve: Curves.easeInCubic,
+                      duration: const Duration(milliseconds: 220),
                       child: _buildStateContent(context, state),
                     ),
                   ),

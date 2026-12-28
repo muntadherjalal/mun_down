@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../themes/app_theme.dart';
 
-/// High-contrast neon gradient CTA button with glow and press-scale feedback.
+/// Tactile industrial primary CTA button in Electric Vermilion (`#FF4D26`)
+/// with crisp 100ms damped press feedback per MunDown Studio `DESIGN.md`.
 class CyberGradientButton extends StatefulWidget {
   final String label;
   final IconData? icon;
@@ -17,8 +19,8 @@ class CyberGradientButton extends StatefulWidget {
     required this.label,
     this.icon,
     required this.onPressed,
-    this.height = 50,
-    this.borderRadius = 16,
+    this.height = 48,
+    this.borderRadius = 12,
     this.loading = false,
     this.colors,
   });
@@ -33,46 +35,46 @@ class _CyberGradientButtonState extends State<CyberGradientButton> {
   @override
   Widget build(BuildContext context) {
     final enabled = widget.onPressed != null && !widget.loading;
-    final gradientColors =
-        widget.colors ?? const [AppTheme.neonPurple, AppTheme.neonCyan];
+    final bgColor = enabled
+        ? (widget.colors != null && widget.colors!.isNotEmpty
+            ? widget.colors!.first
+            : AppTheme.primary(context))
+        : AppTheme.surfaceHigh(context);
+    final fgColor = enabled
+        ? (widget.colors != null && widget.colors!.isNotEmpty
+            ? AppTheme.kOnGradient
+            : AppTheme.onPrimary(context))
+        : AppTheme.disabled(context);
 
     return AnimatedScale(
-      scale: _pressed && enabled ? 0.975 : 1.0,
-      duration: const Duration(milliseconds: 110),
+      scale: _pressed && enabled ? 0.98 : 1.0,
+      duration: const Duration(milliseconds: 100),
       curve: Curves.easeOut,
       child: GestureDetector(
         onTapDown: enabled ? (_) => setState(() => _pressed = true) : null,
         onTapUp: enabled ? (_) => setState(() => _pressed = false) : null,
         onTapCancel: enabled ? () => setState(() => _pressed = false) : null,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 220),
+          duration: const Duration(milliseconds: 100),
           width: double.infinity,
           height: widget.height,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(widget.borderRadius),
-            gradient: enabled
-                ? LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: gradientColors,
-                  )
-                : null,
-            color: enabled ? null : AppTheme.glassTint(context),
-            border: Border.all(
-              color: enabled
-                  ? AppTheme.kOnGradient.withAlpha(45)
-                  : AppTheme.glassBorder(context),
-              width: 1,
-            ),
-            boxShadow: enabled
-                ? AppTheme.neonGlow(gradientColors.last, intensity: 0.95)
-                : null,
+            color: bgColor,
+            border: enabled
+                ? null
+                : Border.all(color: AppTheme.hairline(context), width: 1),
           ),
           child: Material(
             color: Colors.transparent,
             child: InkWell(
               borderRadius: BorderRadius.circular(widget.borderRadius),
-              onTap: enabled ? widget.onPressed : null,
+              onTap: enabled
+                  ? () {
+                      HapticFeedback.lightImpact();
+                      widget.onPressed?.call();
+                    }
+                  : null,
               child: Center(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -81,26 +83,16 @@ class _CyberGradientButtonState extends State<CyberGradientButton> {
                     children: [
                       if (widget.loading) ...[
                         SizedBox(
-                          width: 18,
-                          height: 18,
+                          width: 17,
+                          height: 17,
                           child: CircularProgressIndicator(
                             strokeWidth: 2.2,
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              enabled
-                                  ? AppTheme.kOnGradient
-                                  : AppTheme.disabled(context),
-                            ),
+                            valueColor: AlwaysStoppedAnimation<Color>(fgColor),
                           ),
                         ),
                         const SizedBox(width: 10),
                       ] else if (widget.icon != null) ...[
-                        Icon(
-                          widget.icon,
-                          size: 20,
-                          color: enabled
-                              ? AppTheme.kOnGradient
-                              : AppTheme.disabled(context),
-                        ),
+                        Icon(widget.icon, size: 19, color: fgColor),
                         const SizedBox(width: 8),
                       ],
                       Flexible(
@@ -108,13 +100,11 @@ class _CyberGradientButtonState extends State<CyberGradientButton> {
                           widget.label,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.3,
-                            color: enabled
-                                ? AppTheme.kOnGradient
-                                : AppTheme.disabled(context),
+                          style: AppTheme.titleStyle(
+                            context,
+                            size: 14.5,
+                            weight: FontWeight.w700,
+                            color: fgColor,
                           ),
                         ),
                       ),

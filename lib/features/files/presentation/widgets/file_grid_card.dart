@@ -25,240 +25,129 @@ class FileGridCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accentColor = isLocked
-        ? AppTheme.kWarningAmber
-        : file.isVideo
-            ? AppTheme.accentPurple(context)
-            : file.isAudio
-                ? AppTheme.accentCyan(context)
-                : AppTheme.kWarningAmber;
-
-    final iconData = isLocked
-        ? Icons.lock_rounded
-        : file.isVideo
-            ? Icons.videocam_rounded
-            : file.isAudio
-                ? Icons.audiotrack_rounded
-                : Icons.insert_drive_file_rounded;
-
-    final hasThumb = file.metadata?.thumbnailUrl != null && !isLocked;
+    final primary = AppTheme.primary(context);
+    final hasThumb = file.metadata?.thumbnailUrl != null;
 
     return GlassCard(
-      borderRadius: 18,
-      accentColor: isLocked ? AppTheme.kWarningAmber : accentColor,
-      borderAlpha: isLocked ? 0.36 : 0.2,
+      borderRadius: 16,
+      accentColor: isLocked ? primary : null,
+      borderAlpha: isLocked ? 0.55 : 0.0,
       onTap: onOpen,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Poster / Thumbnail area
           Expanded(
             child: Stack(
               fit: StackFit.expand,
               children: [
                 Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        accentColor.withAlpha(46),
-                        accentColor.withAlpha(14),
-                      ],
-                    ),
-                  ),
+                  color: AppTheme.surface(context),
                   child: hasThumb
-                      ? Image.network(
-                          file.metadata!.thumbnailUrl!,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) =>
-                              Icon(iconData, color: accentColor, size: 38),
+                      ? Opacity(
+                          opacity: isLocked ? 0.30 : 1.0,
+                          child: Image.network(
+                            file.metadata!.thumbnailUrl!,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => _placeholder(context),
+                          ),
                         )
-                      : Icon(iconData, color: accentColor, size: 38),
+                      : _placeholder(context),
                 ),
-
-                // Subtle bottom scrim for legibility
-                if (hasThumb)
-                  Positioned.fill(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Colors.transparent,
-                            AppTheme.kPlayerBg.withAlpha(130),
-                          ],
-                          stops: const [0.45, 1.0],
+                if (isLocked)
+                  Container(
+                    color: AppTheme.darkSurfaceLowest.withAlpha(165),
+                    child: Center(
+                      child: Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: primary,
+                        ),
+                        child: Icon(
+                          Icons.lock_rounded,
+                          color: AppTheme.onPrimary(context),
+                          size: 18,
                         ),
                       ),
                     ),
                   ),
-
-                // Center Play emblem on thumbnail
-                if (hasThumb)
-                  Center(
-                    child: Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: AppTheme.kPlayerBg.withAlpha(150),
-                        border: Border.all(
-                          color: AppTheme.kOnGradient.withAlpha(160),
-                        ),
-                      ),
-                      child: const Icon(
-                        Icons.play_arrow_rounded,
-                        color: AppTheme.kOnGradient,
-                        size: 22,
-                      ),
-                    ),
-                  ),
-
-                // Top-left format / lock badge
                 Positioned(
-                  left: 8,
-                  top: 8,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 2.5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppTheme.kPlayerBg.withAlpha(175),
-                      borderRadius: BorderRadius.circular(7),
-                      border: Border.all(
-                        color: accentColor.withAlpha(110),
-                        width: 0.8,
-                      ),
-                    ),
-                    child: Text(
-                      isLocked ? 'VAULT' : file.extension.toUpperCase(),
-                      style: TextStyle(
-                        color: isLocked
-                            ? AppTheme.kWarningAmber
-                            : AppTheme.kOnGradient,
-                        fontSize: 9,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.4,
-                      ),
-                    ),
-                  ),
-                ),
-
-                // Top-right quick menu
-                Positioned(
-                  right: 2,
-                  top: 2,
+                  right: 4,
+                  top: 4,
                   child: PopupMenuButton<String>(
                     padding: EdgeInsets.zero,
                     icon: Container(
                       width: 28,
                       height: 28,
                       decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: AppTheme.kPlayerBg.withAlpha(140),
+                        color: AppTheme.darkSurfaceLowest.withAlpha(195),
+                        borderRadius: BorderRadius.circular(7),
                       ),
                       child: const Icon(
-                        Icons.more_vert_rounded,
-                        color: AppTheme.kOnGradient,
+                        Icons.more_horiz_rounded,
+                        color: AppTheme.darkOnSurface,
                         size: 16,
                       ),
                     ),
-                    color: AppTheme.surface(context),
+                    color: AppTheme.surfaceLow(context),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      side: BorderSide(color: AppTheme.glassBorder(context)),
+                      borderRadius: BorderRadius.circular(12),
+                      side: BorderSide(color: AppTheme.hairline(context)),
                     ),
-                    onSelected: (value) {
-                      if (value == 'share') onShare();
-                      if (value == 'lock') onLock();
-                      if (value == 'delete') onDelete();
+                    onSelected: (v) {
+                      if (v == 'share') onShare();
+                      if (v == 'lock') onLock();
+                      if (v == 'delete') onDelete();
                     },
-                    itemBuilder: (context) => [
+                    itemBuilder: (ctx) => [
                       PopupMenuItem(
                         value: 'share',
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.share_rounded,
-                              color: AppTheme.accentPurple(context),
-                              size: 17,
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              'Share',
-                              style: TextStyle(
-                                color: AppTheme.onSurface(context),
-                              ),
-                            ),
-                          ],
+                        child: Text(
+                          'Share',
+                          style: AppTheme.bodyStyle(ctx, size: 13),
                         ),
                       ),
                       PopupMenuItem(
                         value: 'lock',
-                        child: Row(
-                          children: [
-                            Icon(
-                              isLocked
-                                  ? Icons.lock_open_rounded
-                                  : Icons.lock_rounded,
-                              color: AppTheme.kWarningAmber,
-                              size: 17,
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              isLocked ? 'Unlock' : 'Lock',
-                              style: TextStyle(
-                                color: AppTheme.onSurface(context),
-                              ),
-                            ),
-                          ],
+                        child: Text(
+                          isLocked ? 'Unlock' : 'Move to Vault',
+                          style: AppTheme.bodyStyle(ctx, size: 13),
                         ),
                       ),
-                      const PopupMenuDivider(),
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: 'delete',
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.delete_outline_rounded,
-                              color: AppTheme.kErrorRed,
-                              size: 17,
-                            ),
-                            SizedBox(width: 8),
-                            Text(
-                              'Delete',
-                              style: TextStyle(color: AppTheme.kErrorRed),
-                            ),
-                          ],
+                        child: Text(
+                          'Delete',
+                          style: AppTheme.bodyStyle(
+                            ctx,
+                            size: 13,
+                            color: AppTheme.error(ctx),
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
-
-                // Bottom-right duration badge
-                if (file.displayDuration != null && !isLocked)
+                if (file.displayDuration != null)
                   Positioned(
-                    right: 8,
-                    bottom: 8,
+                    right: 6,
+                    bottom: 6,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 6,
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: AppTheme.kPlayerBg.withAlpha(190),
-                        borderRadius: BorderRadius.circular(6),
+                        color: AppTheme.darkSurfaceLowest.withAlpha(220),
+                        borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
                         file.displayDuration!,
-                        style: const TextStyle(
-                          color: AppTheme.kOnGradient,
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.w700,
+                        style: AppTheme.monoStyle(
+                          context,
+                          size: 10,
+                          color: AppTheme.darkOnSurface,
                         ),
                       ),
                     ),
@@ -266,35 +155,32 @@ class FileGridCard extends StatelessWidget {
               ],
             ),
           ),
-
-          // Metadata area
           Padding(
-            padding: const EdgeInsets.all(11),
+            padding: const EdgeInsets.all(10),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   file.displayTitle,
-                  style: TextStyle(
-                    color: AppTheme.onSurface(context),
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    height: 1.25,
-                  ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
+                  style: AppTheme.titleStyle(context, size: 13),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
                 Row(
                   children: [
-                    MetaChip(text: file.formattedSize, color: accentColor),
-                    const Spacer(),
-                    Icon(
-                      iconData,
-                      color: isLocked
-                          ? AppTheme.kWarningAmber
-                          : AppTheme.dimText(context),
-                      size: 15,
+                    Flexible(
+                      child: Text(
+                        file.formattedSize,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTheme.monoStyle(context, size: 10.5),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    MetaChip(
+                      text: isLocked ? 'VAULT' : file.extension.toUpperCase(),
+                      filledPrimary: isLocked,
                     ),
                   ],
                 ),
@@ -302,6 +188,16 @@ class FileGridCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _placeholder(BuildContext context) {
+    return Center(
+      child: Icon(
+        file.isAudio ? Icons.graphic_eq_rounded : Icons.play_arrow_rounded,
+        color: AppTheme.primary(context),
+        size: 30,
       ),
     );
   }

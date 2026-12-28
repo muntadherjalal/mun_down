@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/themes/app_theme.dart';
-import '../../../../core/widgets/cyber_gradient_button.dart';
+import '../../../../core/widgets/widgets.dart';
 
 class EmptyFilesWidget extends StatelessWidget {
   final VoidCallback? onBrowseTap;
@@ -10,73 +10,52 @@ class EmptyFilesWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cyan = AppTheme.accentCyan(context);
-
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 88,
-              height: 88,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    AppTheme.neonPurple.withAlpha(42),
-                    AppTheme.neonCyan.withAlpha(30),
-                  ],
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+        child: GlassCard(
+          borderRadius: 18,
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const MunDownLogoMark(size: 42),
+                  Text(
+                    '0 FILES',
+                    style: AppTheme.monoStyle(context, size: 11),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              Text(
+                'Your Media Vault is empty.',
+                style: AppTheme.displayStyle(context, size: 22),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Downloaded videos and audio tracks are stored locally here with optional Face ID vault protection.',
+                style: AppTheme.bodyStyle(
+                  context,
+                  size: 13.5,
+                  color: AppTheme.dimText(context),
                 ),
-                border: Border.all(
-                  color: cyan.withAlpha(85),
-                  width: 1.2,
-                ),
-                boxShadow: AppTheme.neonGlow(AppTheme.neonCyan, intensity: 0.4),
               ),
-              child: Icon(
-                Icons.video_library_rounded,
-                size: 38,
-                color: cyan,
-              ),
-            ),
-            const SizedBox(height: 22),
-            Text(
-              'Your Library is Empty',
-              style: TextStyle(
-                color: AppTheme.onSurface(context),
-                fontSize: 19,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.2,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Downloaded videos and audio tracks will be organized right here for offline playback.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: AppTheme.dimText(context),
-                fontSize: 13.5,
-                height: 1.45,
-              ),
-            ),
-            if (onBrowseTap != null) ...[
-              const SizedBox(height: 24),
-              SizedBox(
-                width: 230,
-                child: CyberGradientButton(
+              if (onBrowseTap != null) ...[
+                const SizedBox(height: 22),
+                CyberGradientButton(
                   label: 'Browse Media',
-                  icon: Icons.language_rounded,
+                  icon: Icons.explore_outlined,
                   height: 46,
-                  borderRadius: 14,
+                  borderRadius: 12,
                   onPressed: onBrowseTap,
                 ),
-              ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

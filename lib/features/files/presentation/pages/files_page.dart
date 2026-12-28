@@ -18,7 +18,7 @@ enum LibraryFilter { all, video, audio }
 
 enum ViewMode { list, grid }
 
-/// Displays downloaded files with Share, Open, Lock, and Delete actions.
+/// Offline Media Vault built from Stitch `MediaLibraryVault.html`.
 class FilesPage extends StatefulWidget {
   final VoidCallback? onRefreshRequested;
   final VoidCallback? onBrowseTap;
@@ -65,15 +65,13 @@ class FilesPageState extends State<FilesPage>
 
   String _formatTotalSize() {
     final total = _files.fold<int>(0, (sum, f) => sum + f.sizeBytes);
-    if (total <= 0) return '';
+    if (total <= 0) return '0 B';
     if (total < 1024 * 1024) return '${(total / 1024).toStringAsFixed(1)} KB';
     if (total < 1024 * 1024 * 1024) {
       return '${(total / (1024 * 1024)).toStringAsFixed(1)} MB';
     }
     return '${(total / (1024 * 1024 * 1024)).toStringAsFixed(2)} GB';
   }
-
-  // ── Biometric gate ──────────────────────────────────────────
 
   Future<bool> _ensureUnlocked(
     DownloadedFileInfo file,
@@ -85,18 +83,20 @@ class FilesPageState extends State<FilesPage>
     );
     if (!ok && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
             'Authentication failed',
-            style: TextStyle(color: AppTheme.kErrorRed, fontSize: 13),
+            style: AppTheme.bodyStyle(
+              context,
+              size: 13,
+              color: AppTheme.error(context),
+            ),
           ),
         ),
       );
     }
     return ok;
   }
-
-  // ── Actions ─────────────────────────────────────────────────
 
   Future<void> _openFile(
     DownloadedFileInfo file,
@@ -128,11 +128,7 @@ class FilesPageState extends State<FilesPage>
     Set<String> lockedFiles,
   ) {
     context.read<FilesBloc>().add(ToggleFileLockEvent(file.path));
-
     final isNowLocked = !lockedFiles.contains(file.path);
-    final accent = isNowLocked
-        ? AppTheme.kWarningAmber
-        : AppTheme.accentCyan(context);
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -141,18 +137,24 @@ class FilesPageState extends State<FilesPage>
           children: [
             Icon(
               isNowLocked ? Icons.lock_rounded : Icons.lock_open_rounded,
-              color: accent,
-              size: 18,
+              color: AppTheme.primary(context),
+              size: 17,
             ),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
                 isNowLocked
-                    ? '${file.displayTitle} locked — biometric required'
+                    ? '${file.displayTitle} moved to Vault'
                     : '${file.displayTitle} unlocked',
-                style: TextStyle(color: accent, fontSize: 13),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
+                style: AppTheme.bodyStyle(
+                  context,
+                  size: 13,
+                  color: AppTheme.isDark(context)
+                      ? AppTheme.darkOnSurface
+                      : Colors.white,
+                ),
               ),
             ),
           ],
@@ -176,9 +178,12 @@ class FilesPageState extends State<FilesPage>
           SnackBar(
             content: Text(
               '${file.displayTitle} deleted',
-              style: TextStyle(
-                color: AppTheme.accentCyan(context),
-                fontSize: 13,
+              style: AppTheme.bodyStyle(
+                context,
+                size: 13,
+                color: AppTheme.isDark(context)
+                    ? AppTheme.darkOnSurface
+                    : Colors.white,
               ),
             ),
           ),
@@ -192,50 +197,24 @@ class FilesPageState extends State<FilesPage>
     return showDialog<bool>(
       context: context,
       builder: (dialogCtx) => AlertDialog(
-        title: Row(
-          children: [
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppTheme.kErrorRed.withAlpha(28),
-                border: Border.all(color: AppTheme.kErrorRed.withAlpha(90)),
-              ),
-              child: const Icon(
-                Icons.delete_rounded,
-                color: AppTheme.kErrorRed,
-                size: 20,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Text(
-              'Delete File',
-              style: TextStyle(
-                color: AppTheme.onSurface(dialogCtx),
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
+        title: Text(
+          'Delete File',
+          style: AppTheme.displayStyle(dialogCtx, size: 18),
         ),
         content: RichText(
           text: TextSpan(
-            style: TextStyle(
+            style: AppTheme.bodyStyle(
+              dialogCtx,
+              size: 14,
               color: AppTheme.dimText(dialogCtx),
-              fontSize: 14,
-              height: 1.45,
             ),
             children: [
-              const TextSpan(text: 'Are you sure you want to delete '),
+              const TextSpan(text: 'Permanently delete '),
               TextSpan(
                 text: name,
-                style: TextStyle(
-                  color: AppTheme.onSurface(dialogCtx),
-                  fontWeight: FontWeight.w700,
-                ),
+                style: AppTheme.titleStyle(dialogCtx, size: 14),
               ),
-              const TextSpan(text: '? This action cannot be undone.'),
+              const TextSpan(text: '? This cannot be undone.'),
             ],
           ),
         ),
@@ -245,28 +224,28 @@ class FilesPageState extends State<FilesPage>
             onPressed: () => Navigator.pop(dialogCtx, false),
             child: Text(
               'Cancel',
-              style: TextStyle(color: AppTheme.dimText(dialogCtx)),
+              style: AppTheme.titleStyle(
+                dialogCtx,
+                size: 13.5,
+                color: AppTheme.dimText(dialogCtx),
+              ),
             ),
           ),
-          ElevatedButton.icon(
+          ElevatedButton(
             onPressed: () => Navigator.pop(dialogCtx, true),
-            icon: const Icon(Icons.delete_rounded, size: 17),
-            label: const Text('Delete'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.kErrorRed,
-              foregroundColor: AppTheme.kOnGradient,
+              backgroundColor: AppTheme.error(dialogCtx),
+              foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(11),
+                borderRadius: BorderRadius.circular(10),
               ),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             ),
+            child: const Text('Delete'),
           ),
         ],
       ),
     );
   }
-
-  // ── Build ───────────────────────────────────────────────────
 
   @override
   Widget build(BuildContext context) {
@@ -285,12 +264,9 @@ class FilesPageState extends State<FilesPage>
         builder: (context, state) {
           final lockedFiles =
               state is FilesLoaded ? state.lockedFiles : <String>{};
-          final totalSize = _formatTotalSize();
-          final subtitle = _loading
-              ? null
-              : '${_files.length} file${_files.length == 1 ? '' : 's'}'
-                  '${totalSize.isNotEmpty ? ' • $totalSize' : ''}'
-                  '${lockedFiles.isNotEmpty ? ' • ${lockedFiles.length} locked' : ''}';
+          final summaryText = _loading
+              ? '...'
+              : '${_files.length} file${_files.length == 1 ? '' : 's'} • ${_formatTotalSize()}';
 
           return BlocListener<DownloaderBloc, DownloaderState>(
             listener: (context, downloaderState) {
@@ -301,32 +277,19 @@ class FilesPageState extends State<FilesPage>
             child: Scaffold(
               body: AmbientBackground(
                 child: SafeArea(
+                  bottom: false,
                   child: Column(
                     children: [
                       CyberPageHeader(
-                        icon: Icons.video_library_rounded,
-                        title: 'Library',
-                        subtitle: subtitle,
-                        trailing: Material(
-                          color: AppTheme.surface(context),
-                          borderRadius: BorderRadius.circular(11),
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(11),
-                            onTap: _loadFiles,
-                            child: Container(
-                              width: 36,
-                              height: 36,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(11),
-                                border: Border.all(
-                                  color: AppTheme.glassBorder(context),
-                                ),
-                              ),
-                              child: Icon(
-                                Icons.refresh_rounded,
-                                color: AppTheme.accentCyan(context),
-                                size: 19,
-                              ),
+                        title: 'Media Vault',
+                        trailing: GestureDetector(
+                          onTap: _loadFiles,
+                          child: Text(
+                            summaryText,
+                            style: AppTheme.monoStyle(
+                              context,
+                              size: 11.5,
+                              color: AppTheme.dimText(context),
                             ),
                           ),
                         ),
@@ -343,7 +306,7 @@ class FilesPageState extends State<FilesPage>
                         child: _loading
                             ? Center(
                                 child: CircularProgressIndicator(
-                                  color: AppTheme.accentCyan(context),
+                                  color: AppTheme.primary(context),
                                 ),
                               )
                             : displayedFiles.isEmpty
@@ -373,14 +336,14 @@ class FilesPageState extends State<FilesPage>
     BuildContext context,
   ) {
     return RefreshIndicator(
-      color: AppTheme.accentCyan(context),
-      backgroundColor: AppTheme.surface(context),
+      color: AppTheme.primary(context),
+      backgroundColor: AppTheme.surfaceLow(context),
       onRefresh: _loadFiles,
       child: _viewMode == ViewMode.list
           ? ListView.separated(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
               itemCount: displayedFiles.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 10),
+              separatorBuilder: (_, _) => const SizedBox(height: 14),
               itemBuilder: (context, index) {
                 final file = displayedFiles[index];
                 final isLocked = lockedFiles.contains(file.path);
@@ -395,7 +358,7 @@ class FilesPageState extends State<FilesPage>
               },
             )
           : GridView.builder(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
                 crossAxisSpacing: 12,

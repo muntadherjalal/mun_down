@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
 
 import '../themes/app_theme.dart';
+import 'mundown_logo_mark.dart';
 
-/// Unified compact Cyber Glass page header used across all top-level tabs.
+/// Unified MunDown Studio top bar pairing the geometric [MunDownLogoMark]
+/// with `WixMadeforDisplay` headline typography and a right-aligned monospace
+/// telemetry badge or action control.
 class CyberPageHeader extends StatelessWidget {
-  final IconData icon;
+  final IconData? icon;
   final String title;
   final String? subtitle;
   final Widget? trailing;
 
   const CyberPageHeader({
     super.key,
-    required this.icon,
+    this.icon,
     required this.title,
     this.subtitle,
     this.trailing,
@@ -20,32 +23,10 @@ class CyberPageHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 14, 10),
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 10),
       child: Row(
         children: [
-          Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(11),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  AppTheme.neonPurple.withAlpha(46),
-                  AppTheme.neonCyan.withAlpha(36),
-                ],
-              ),
-              border: Border.all(
-                color: AppTheme.neonCyan.withAlpha(70),
-                width: 1,
-              ),
-            ),
-            child: ShaderMask(
-              shaderCallback: (rect) => AppTheme.brandGradient.createShader(rect),
-              child: Icon(icon, color: AppTheme.kOnGradient, size: 18),
-            ),
-          ),
+          const MunDownLogoMark(size: 32),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -54,23 +35,25 @@ class CyberPageHeader extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: TextStyle(
-                    color: AppTheme.onSurface(context),
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.2,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTheme.displayStyle(
+                    context,
+                    size: 20,
+                    weight: FontWeight.w700,
+                    letterSpacing: -0.35,
                   ),
                 ),
                 if (subtitle != null && subtitle!.isNotEmpty)
                   Text(
                     subtitle!,
-                    style: TextStyle(
-                      color: AppTheme.dimText(context),
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w500,
-                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
+                    style: AppTheme.monoStyle(
+                      context,
+                      size: 11,
+                      color: AppTheme.dimText(context),
+                    ),
                   ),
               ],
             ),

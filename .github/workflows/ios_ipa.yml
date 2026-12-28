@@ -86,7 +86,7 @@ jobs:
         env:
           COCOAPODS_DISABLE_STATS: 'true'
           COMPILER_INDEX_STORE_ENABLE: 'NO'
-        run: flutter build ios --release --no-codesign --no-pub --tree-shake-icons
+        run: flutter build ios --release --no-codesign --no-pub --tree-shake-icons --build-number=${{ github.run_number }}
 
       - name: Package Unsigned IPA
         run: |
